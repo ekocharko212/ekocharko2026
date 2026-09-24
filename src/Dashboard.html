@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <style>
+      body { font-family: Arial, sans-serif; max-width: 720px; margin: 40px auto; color: #333; }
+      h1 { font-size: 20px; }
+      .meta { color: #666; font-size: 13px; margin-bottom: 24px; }
+      ul { padding-left: 20px; }
+      li { margin-bottom: 6px; }
+      a { color: #1a73e8; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <h1>Dashboard Paket Pekerjaan</h1>
+    <div class="meta">
+      <?= user.nama || user.email ?> &middot; <?= user.role ?>
+      <? if (isFullAccess) { ?>
+        &middot; akses seluruh Paket Pekerjaan
+      <? } ?>
+    </div>
+
+    <? if (paketIds.length === 0) { ?>
+      <p>Belum ada Paket Pekerjaan yang ditugaskan ke akun Anda. Hubungi Superadmin.</p>
+    <? } else { ?>
+      <ul>
+        <? for (var i = 0; i < paketIds.length; i++) { ?>
+          <li><a href="?page=paket&id=<?= paketIds[i] ?>">Paket Pekerjaan <?= paketIds[i] ?></a></li>
+        <? } ?>
+      </ul>
+    <? } ?>
+  </body>
+</html>
