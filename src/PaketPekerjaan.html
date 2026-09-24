@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <style>
+      body { font-family: Arial, sans-serif; max-width: 720px; margin: 40px auto; color: #333; }
+      h1 { font-size: 20px; }
+      .meta { color: #666; font-size: 13px; margin-bottom: 24px; }
+      a.back { display: inline-block; margin-top: 24px; color: #1a73e8; text-decoration: none; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <h1>Paket Pekerjaan <?= paketId ?></h1>
+    <div class="meta">Ditampilkan untuk <?= user.nama || user.email ?> (<?= user.role ?>)</div>
+
+    <!--
+      TODO: ganti placeholder ini dengan konten halaman Paket Pekerjaan yang
+      sudah ada pada proyek Apps Script live (jadwal, progres, dokumen, dsb).
+      Akses ke paketId ini sudah divalidasi server-side oleh
+      requirePaketAccess() di Code.gs sebelum template ini dievaluasi.
+    -->
+    <p>Konten Paket Pekerjaan ditampilkan di sini.</p>
+
+    <a class="back" href="?page=dashboard">&larr; Kembali ke Dashboard</a>
+  </body>
+</html>
