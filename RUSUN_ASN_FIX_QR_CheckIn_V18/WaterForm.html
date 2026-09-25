@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>Pencatatan Meter Air - Rusun ASN IKN</title>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     CSS DASAR (fallback) — TIDAK bergantung pada Tailwind CDN.
+     Kalau CDN Tailwind lambat/gagal dimuat (jaringan kantor/pemerintah
+     yang memblokir domain CDN tertentu, koneksi lemah, dsb), tampilan
+     inti (halaman login & kerangka aplikasi) TETAP terlihat & bisa
+     dipakai — bukan layar putih kosong. Saat Tailwind berhasil dimuat,
+     class utility-nya otomatis menimpa (override) style dasar ini.
+     ══════════════════════════════════════════════════════════════════ -->
+<style>
+  html,body{ margin:0; padding:0; min-height:100vh; background:#f1f5f9; color:#1e293b;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Inter',sans-serif; }
+  *,*::before,*::after{ box-sizing:border-box; }
+  button{ cursor:pointer; font-family:inherit; }
+  input,select,textarea{ font-size:16px; font-family:inherit; } /* cegah auto-zoom iOS */
+  .hidden{ display:none !important; }
+  #wtr-gate{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;
+    background:linear-gradient(160deg,#0369a1,#075985,#0f172a); }
+  #wtr-gate > div{ width:100%; max-width:384px; background:#fff; border-radius:16px;
+    box-shadow:0 20px 40px rgba(0,0,0,.25); padding:24px; }
+  #wtr-gate input{ width:100%; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-top:4px; }
+  #wtr-gate button{ width:100%; background:#0ea5e9; color:#fff; font-weight:600; border:none;
+    border-radius:10px; padding:12px; margin-top:12px; }
+  #wtr-app{ min-height:100vh; display:flex; flex-direction:column; }
+  #wtr-app main{ flex:1; padding:16px; padding-bottom:112px; max-width:640px; width:100%; margin:0 auto; }
+  #wtr-bottom-nav{ position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid #e2e8f0;
+    display:flex; justify-content:space-around; align-items:center; padding:8px 0; z-index:30; }
+  select,input[type=text],input[type=password],input[type=date],input[type=number],textarea{ border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px; background:#fff; }
+  button[onclick]{ border-radius:10px; }
+  .safe-bottom{ padding-bottom:env(safe-area-inset-bottom); }
+  .safe-top{ padding-top:env(safe-area-inset-top); }
+</style>
+
+<!-- Tailwind Play CDN (memperkaya tampilan). Diberi onerror + timeout fallback di bawah:
+     kalau gagal/lambat dimuat, style dasar di atas tetap membuat aplikasi bisa dipakai. -->
+<script src="https://cdn.tailwindcss.com" onerror="window.__wtrTailwindFailed = true;"></script>
+<script>
+  if (window.tailwind) {
+    tailwind.config = { darkMode: 'class', theme: { extend: { colors: {
+      wtr: { 500:'#0ea5e9', 600:'#0284c7', 700:'#0369a1' }
+    } } } };
+  }
+  // Jaga-jaga: kalau Tailwind Play CDN gagal/lambat dimuat (mis. diblokir jaringan
+  // kantor/pemerintah), coba fallback stylesheet Tailwind dari CDN lain setelah 2.5 detik.
+  setTimeout(function(){
+    if (!window.tailwind || window.__wtrTailwindFailed) {
+      var l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = 'https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css';
+      document.head.appendChild(l);
+    }
+  }, 2500);
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      onerror="this.onerror=null; this.href='https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css';">
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght=400;500;600;700;800&display=swap');
+  body { font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif; -webkit-tap-highlight-color: transparent; }
+  .tab-content{ display:none; } .tab-content.active{ display:block; }
+  .bottom-tab.active{ color:#0ea5e9; }
+  .bottom-tab.active i{ transform:translateY(-2px); }
+  .loader{ border:3px solid #e2e8f0; border-top:3px solid #0ea5e9; border-radius:50%; width:32px; height:32px; animation:spin .8s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+  input,select,textarea{ font-size:16px; }
+  .wtr-status-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap}
+  .wtr-status-normal{background:#ecfdf5;color:#059669}
+  .wtr-status-waspada{background:#fefce8;color:#ca8a04}
+  .wtr-status-tinggi{background:#fff7ed;color:#ea580c}
+  .wtr-status-anomali{background:#fef2f2;color:#dc2626}
+</style>
+</head>
+<body class="bg-slate-100 min-h-screen">
+
+<!-- ══════════════ GATE: Kode Akses ══════════════ -->
+<div id="wtr-gate" class="min-h-screen flex items-center justify-center p-5 bg-gradient-to-br from-sky-700 via-sky-800 to-slate-900">
+  <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl p-6">
+    <div class="flex flex-col items-center mb-5">
+      <div class="w-16 h-16 rounded-2xl bg-sky-500 flex items-center justify-center mb-3 shadow-lg shadow-sky-500/30">
+        <i class="fas fa-droplet text-white text-2xl"></i>
+      </div>
+      <h1 class="text-lg font-bold text-slate-800 text-center">Pencatatan Meter Air</h1>
+      <p class="text-xs text-slate-400 text-center mt-1">Rusun ASN IKN · Khusus Petugas &amp; Supervisor Water Monitoring</p>
+    </div>
+    <div class="space-y-3">
+      <div>
+        <label class="text-xs font-semibold text-slate-500">Nama Petugas</label>
+        <input id="wtr-gate-nama" type="text" placeholder="Nama lengkap Anda" autocomplete="name"
+          class="w-full mt-1 border border-slate-200 rounded-lg px-3 py-2.5 bg-white text-slate-800">
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-500">Kode Akses</label>
+        <input id="wtr-gate-code" type="password" placeholder="Masukkan kode akses" autocomplete="off"
+          class="w-full mt-1 border border-slate-200 rounded-lg px-3 py-2.5 bg-white text-slate-800"
+          onkeydown="if(event.key==='Enter') wtrGateLogin()">
+      </div>
+      <p id="wtr-gate-error" class="hidden text-xs text-red-500"><i class="fas fa-circle-exclamation mr-1"></i><span></span></p>
+      <button onclick="wtrGateLogin()" id="wtr-gate-btn" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-semibold py-2.5 rounded-lg flex items-center justify-center gap-2">
+        <i class="fas fa-right-to-bracket"></i> Masuk
+      </button>
+      <p class="text-[11px] text-slate-400 text-center pt-1">Belum punya kode akses? Hubungi Supervisor / Admin Rusun ASN.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ APLIKASI PETUGAS WATER METER ══════════════ -->
+<div id="wtr-app" class="hidden min-h-screen flex flex-col safe-bottom">
+
+  <header class="safe-top bg-sky-600 text-white px-4 pt-3 pb-4 sticky top-0 z-30 shadow-md">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center"><i class="fas fa-droplet"></i></div>
+        <div>
+          <p class="font-bold leading-tight text-sm">Water Monitoring</p>
+          <p class="text-[11px] text-sky-100 leading-tight">Rusun ASN IKN</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="wtr-role-badge" class="text-[10px] font-bold uppercase tracking-wide bg-white/15 px-2 py-1 rounded-full"></span>
+        <button onclick="wtrLogout()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center"><i class="fas fa-arrow-right-from-bracket text-sm"></i></button>
+      </div>
+    </div>
+    <p class="text-xs text-sky-100 mt-2"><i class="fas fa-user mr-1"></i><span id="wtr-nama-tampil">-</span></p>
+  </header>
+
+  <main class="flex-1 overflow-y-auto p-4 pb-28 max-w-xl w-full mx-auto">
+
+    <!-- TAB: Input Pencatatan -->
+    <div id="tab-input" class="tab-content active">
+      <h2 class="text-lg font-bold text-slate-800 mb-1">Form Pencatatan Meter Air</h2>
+      <p class="text-xs text-slate-500 mb-3">Pilih lokasi unit, masukkan angka meter, lalu ambil foto meter sebagai dokumentasi wajib.</p>
+
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-100 space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">Rusun</label>
+            <select id="wtr-rusun" class="w-full mt-1 border border-slate-200 rounded-lg px-2.5 py-2 bg-white text-slate-800 text-sm" onchange="wtrPopulateTower()"><option value="">Pilih</option></select>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">Tower</label>
+            <select id="wtr-tower" class="w-full mt-1 border border-slate-200 rounded-lg px-2.5 py-2 bg-white text-slate-800 text-sm" onchange="wtrPopulateLantai()"><option value="">Pilih</option></select>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">Lantai</label>
+            <select id="wtr-lantai" class="w-full mt-1 border border-slate-200 rounded-lg px-2.5 py-2 bg-white text-slate-800 text-sm" onchange="wtrPopulateUnit()"><option value="">Pilih</option></select>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">Unit</label>
+            <select id="wtr-unit" class="w-full mt-1 border border-slate-200 rounded-lg px-2.5 py-2 bg-white text-slate-800 text-sm"><option value="">Pilih</option></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-[11px] font-semibold text-slate-500">Tanggal Pencatatan</label>
+          <input type="date" id="wtr-tanggal" class="w-full mt-1 border border-slate-200 rounded-lg px-3 py-2.5 bg-white text-slate-800 text-sm">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">Meter Awal (m³)</label>
+            <input type="number" step="0.001" inputmode="decimal" id="wtr-awal" oninput="wtrCalcPemakaian()" class="w-full mt-1 border border-slate-200 rounded-lg px-3 py-2.5 bg-white text-slate-800 text-sm">
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">Meter Akhir (m³)</label>
+            <input type="number" step="0.001" inputmode="decimal" id="wtr-akhir" oninput="wtrCalcPemakaian()" class="w-full mt-1 border border-slate-200 rounded-lg px-3 py-2.5 bg-white text-slate-800 text-sm">
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-500">Pemakaian (otomatis)</label>
+          <input type="text" id="wtr-pemakaian" readonly class="w-full mt-1 border border-slate-200 rounded-lg px-3 py-2.5 bg-slate-100 text-slate-800 font-bold text-sm">
+        </div>
+
+        <div>
+          <label class="text-[11px] font-semibold text-slate-500">Foto Meter Air <span class="text-red-500">* wajib</span></label>
+          <label class="mt-1 flex flex-col items-center justify-center gap-1 h-32 border-2 border-dashed border-slate-200 rounded-lg cursor-pointer bg-slate-50">
+            <img id="wtr-foto-preview" class="hidden h-full w-full object-cover rounded-lg">
+            <span id="wtr-foto-wrap"><i class="fas fa-camera text-sky-500 text-xl"></i><span id="wtr-foto-label" class="block text-[11px] text-slate-400 mt-1 px-1 text-center">Ambil / Pilih Foto Meter</span></span>
+            <input type="file" id="wtr-foto-input" accept="image/*" capture="environment" class="hidden">
+          </label>
+          <input type="hidden" id="wtr-foto">
+          <p class="text-[10.5px] text-slate-400 mt-1"><i class="fas fa-circle-info mr-1"></i>Foto meter akan tersimpan sebagai bukti dokumentasi pencatatan.</p>
+        </div>
+
+        <div>
+          <label class="text-[11px] font-semibold text-slate-500">Petugas Pencatat</label>
+          <input type="text" id="wtr-petugas" readonly class="w-full mt-1 border border-slate-200 rounded-lg px-3 py-2.5 bg-slate-100 text-slate-600 text-sm">
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-500">Catatan / Keterangan</label>
+          <textarea id="wtr-catatan" rows="2" placeholder="Opsional" class="w-full mt-1 border border-slate-200 rounded-lg px-3 py-2 bg-white text-slate-800 text-sm"></textarea>
+        </div>
+
+        <div id="wtr-msg" class="hidden p-3 rounded-lg text-xs"></div>
+
+        <button onclick="wtrSubmitReading()" id="wtr-submit-btn" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-semibold py-3 rounded-xl flex items-center justify-center gap-2">
+          <i class="fas fa-floppy-disk"></i> Simpan Pencatatan
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB: Riwayat Saya -->
+    <div id="tab-riwayat" class="tab-content">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-bold text-slate-800">Riwayat Saya</h2>
+        <button onclick="wtrRefreshRiwayat()" class="text-sky-600 text-xs font-semibold flex items-center gap-1"><i class="fas fa-sync-alt"></i> Refresh</button>
+      </div>
+      <div id="wtr-riwayat-list" class="space-y-2.5"></div>
+    </div>
+
+  </main>
+
+  <!-- Bottom nav -->
+  <nav id="wtr-bottom-nav" class="safe-bottom">
+    <button class="bottom-tab active flex flex-col items-center gap-1 text-slate-400 text-[10px] font-semibold px-4" data-tab="input" onclick="wtrSwitchTab('input')">
+      <i class="fas fa-pen-to-square text-lg"></i> Input
+    </button>
+    <button class="bottom-tab flex flex-col items-center gap-1 text-slate-400 text-[10px] font-semibold px-4" data-tab="riwayat" onclick="wtrSwitchTab('riwayat')">
+      <i class="fas fa-clock-rotate-left text-lg"></i> Riwayat Saya
+    </button>
+  </nav>
+</div>
+
+<!-- Loading overlay -->
+<div id="wtr-loading" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center">
+  <div class="bg-white rounded-xl px-6 py-5 flex flex-col items-center gap-3">
+    <div class="loader"></div>
+    <p id="wtr-loading-text" class="text-xs text-slate-500 font-medium">Memproses...</p>
+  </div>
+</div>
+<div id="wtr-toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-sm px-4 py-2.5 rounded-lg shadow-xl max-w-[90%] text-center"></div>
+
+<script>
+let wtrRole = '';
+let wtrNama = '';
+let wtrBundle = { readings: [], locations: [] };
+
+// ── Helper: panggil backend GAS dengan Promise, fallback mode preview lokal ──
+function gasRun(fn, ...args) {
+  return new Promise((resolve, reject) => {
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](...args);
+    } else {
+      setTimeout(() => {
+        if (fn === 'verifyWaterAccess') resolve({ success: args[0] === 'demo', role: 'petugas' });
+        else if (fn === 'getWaterBundle') resolve(wtrBundle);
+        else if (fn === 'getWaterReadingsByPetugas') resolve([]);
+        else resolve({ success: true, message: 'Mode pratinjau lokal.' });
+      }, 300);
+    }
+  });
+}
+
+function wtrShowLoading(text) { document.getElementById('wtr-loading-text').innerText = text || 'Memproses...'; document.getElementById('wtr-loading').classList.remove('hidden'); }
+function wtrHideLoading() { document.getElementById('wtr-loading').classList.add('hidden'); }
+function wtrToast(msg) { const t = document.getElementById('wtr-toast'); t.innerText = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2800); }
+function wtrEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function wtrFmt(n) { const v = Number(n); if (isNaN(v)) return '0'; return v.toLocaleString('id-ID', { maximumFractionDigits: 2 }); }
+function wtrStatusBadge(status) {
+  const map = { Normal: ['wtr-status-normal','🟢 Normal'], Waspada: ['wtr-status-waspada','🟡 Waspada'], Tinggi: ['wtr-status-tinggi','🟠 Tinggi'], Anomali: ['wtr-status-anomali','🔴 Anomali'] };
+  const m = map[status] || map['Normal'];
+  return `<span class="wtr-status-badge ${m[0]}">${m[1]}</span>`;
+}
+
+// ── Gate / Login ──
+function wtrGateLogin() {
+  const nama = document.getElementById('wtr-gate-nama').value.trim();
+  const code = document.getElementById('wtr-gate-code').value.trim();
+  const errEl = document.getElementById('wtr-gate-error');
+  errEl.classList.add('hidden');
+  if (!nama) { errEl.querySelector('span').innerText = 'Nama petugas wajib diisi.'; errEl.classList.remove('hidden'); return; }
+  if (!code) { errEl.querySelector('span').innerText = 'Kode akses wajib diisi.'; errEl.classList.remove('hidden'); return; }
+
+  const btn = document.getElementById('wtr-gate-btn');
+  btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memeriksa...';
+
+  gasRun('verifyWaterAccess', code).then(res => {
+    btn.disabled = false; btn.innerHTML = '<i class="fas fa-right-to-bracket"></i> Masuk';
+    if (res && res.success) {
+      wtrRole = res.role; wtrNama = nama;
+      try { localStorage.setItem('wtr_role', wtrRole); localStorage.setItem('wtr_nama', wtrNama); } catch (e) {}
+      wtrEnterApp();
+    } else {
+      errEl.querySelector('span').innerText = (res && res.message) || 'Kode akses salah.';
+      errEl.classList.remove('hidden');
+    }
+  }).catch(e => {
+    btn.disabled = false; btn.innerHTML = '<i class="fas fa-right-to-bracket"></i> Masuk';
+    errEl.querySelector('span').innerText = 'Gagal terhubung: ' + e;
+    errEl.classList.remove('hidden');
+  });
+}
+function wtrLogout() {
+  if (!confirm('Keluar dari Aplikasi Pencatatan Meter Air?')) return;
+  try { localStorage.removeItem('wtr_role'); localStorage.removeItem('wtr_nama'); } catch (e) {}
+  wtrRole = ''; wtrNama = '';
+  document.getElementById('wtr-app').classList.add('hidden');
+  document.getElementById('wtr-gate').classList.remove('hidden');
+  document.getElementById('wtr-gate-code').value = '';
+}
+function wtrEnterApp() {
+  document.getElementById('wtr-gate').classList.add('hidden');
+  document.getElementById('wtr-app').classList.remove('hidden');
+  document.getElementById('wtr-nama-tampil').innerText = wtrNama;
+  document.getElementById('wtr-role-badge').innerText = wtrRole === 'supervisor' ? 'Supervisor' : 'Petugas Air';
+  document.getElementById('wtr-petugas').value = wtrNama;
+  document.getElementById('wtr-tanggal').value = wtrTodayStr();
+  wtrLoadBundle();
+}
+(function wtrAutoLogin() {
+  try {
+    const r = localStorage.getItem('wtr_role');
+    const n = localStorage.getItem('wtr_nama');
+    if (r && n) { wtrRole = r; wtrNama = n; wtrEnterApp(); }
+  } catch (e) {}
+})();
+
+function wtrSwitchTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelectorAll('.bottom-tab').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+  window.scrollTo(0, 0);
+  if (tab === 'riwayat') wtrRefreshRiwayat();
+}
+
+// ── Data lokasi (Rusun→Tower→Lantai→Unit) ──
+function wtrLoadBundle() {
+  wtrShowLoading('Memuat data lokasi unit...');
+  gasRun('getWaterBundle').then(r => {
+    wtrHideLoading();
+    wtrBundle = (r && r.locations) ? r : { readings: [], locations: [] };
+    wtrPopulateRusun();
+  }).catch(e => { wtrHideLoading(); wtrToast('Gagal memuat data: ' + e); });
+}
+function wtrLocs() { return wtrBundle.locations || []; }
+function wtrPopulateRusun() {
+  const sel = document.getElementById('wtr-rusun');
+  const rusuns = [...new Set(wtrLocs().map(l => l.rusun))].sort();
+  sel.innerHTML = '<option value="">Pilih</option>' + rusuns.map(r => `<option value="${r}">${r}</option>`).join('');
+  wtrPopulateTower();
+}
+function wtrPopulateTower() {
+  const rusun = document.getElementById('wtr-rusun').value;
+  const sel = document.getElementById('wtr-tower');
+  const towers = [...new Set(wtrLocs().filter(l => !rusun || l.rusun === rusun).map(l => l.tower))].sort((a,b)=>a-b);
+  sel.innerHTML = '<option value="">Pilih</option>' + towers.map(t => `<option value="${t}">Tower ${t}</option>`).join('');
+  wtrPopulateLantai();
+}
+function wtrPopulateLantai() {
+  const rusun = document.getElementById('wtr-rusun').value;
+  const tower = document.getElementById('wtr-tower').value;
+  const sel = document.getElementById('wtr-lantai');
+  const lantais = [...new Set(wtrLocs().filter(l => (!rusun||l.rusun===rusun) && (!tower||String(l.tower)===tower)).map(l => l.lantai))].sort((a,b)=>a-b);
+  sel.innerHTML = '<option value="">Pilih</option>' + lantais.map(f => `<option value="${f}">Lantai ${f}</option>`).join('');
+  wtrPopulateUnit();
+}
+function wtrPopulateUnit() {
+  const rusun = document.getElementById('wtr-rusun').value;
+  const tower = document.getElementById('wtr-tower').value;
+  const lantai = document.getElementById('wtr-lantai').value;
+  const sel = document.getElementById('wtr-unit');
+  const units = [...new Set(wtrLocs().filter(l => (!rusun||l.rusun===rusun) && (!tower||String(l.tower)===tower) && (!lantai||String(l.lantai)===lantai)).map(l => l.unit))].sort((a,b)=>a-b);
+  sel.innerHTML = '<option value="">Pilih</option>' + units.map(u => `<option value="${u}">${u}</option>`).join('');
+}
+
+// ── Form pencatatan ──
+function wtrTodayStr() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function wtrCalcPemakaian() {
+  const a = parseFloat(document.getElementById('wtr-awal').value);
+  const b = parseFloat(document.getElementById('wtr-akhir').value);
+  const out = document.getElementById('wtr-pemakaian');
+  if (!isNaN(a) && !isNaN(b)) { const diff = b - a; out.value = (diff < 0 ? '⚠ ' : '') + wtrFmt(diff) + ' m³'; }
+  else out.value = '';
+}
+function wtrMsg(msg, type) {
+  const el = document.getElementById('wtr-msg'); if (!el) return;
+  el.classList.remove('hidden', 'bg-red-50', 'text-red-600', 'bg-emerald-50', 'text-emerald-600', 'bg-amber-50', 'text-amber-700');
+  if (type === 'error') el.classList.add('bg-red-50', 'text-red-600');
+  else if (type === 'warn') el.classList.add('bg-amber-50', 'text-amber-700');
+  else el.classList.add('bg-emerald-50', 'text-emerald-600');
+  el.innerHTML = '<i class="fas ' + (type === 'error' ? 'fa-circle-exclamation' : type === 'warn' ? 'fa-triangle-exclamation' : 'fa-circle-check') + ' mr-1"></i>' + wtrEsc(msg);
+}
+
+// ── Upload foto meter (kamera HP / file) — WAJIB sebelum submit ──
+document.getElementById('wtr-foto-input').addEventListener('change', function (e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { wtrToast('Foto terlalu besar (maks 5MB).'); this.value = ''; return; }
+  const labelEl = document.getElementById('wtr-foto-label');
+  const previewEl = document.getElementById('wtr-foto-preview');
+  const wrapEl = document.getElementById('wtr-foto-wrap');
+  if (labelEl) labelEl.innerText = 'Mengunggah...';
+  const reader = new FileReader();
+  reader.onload = function (evt) {
+    const base64 = evt.target.result.split(',')[1];
+    gasRun('uploadToDrive', base64, file.type || 'image/jpeg', file.name, 'water_meter').then(res => {
+      if (res && res.success && res.url) {
+        document.getElementById('wtr-foto').value = res.url;
+        if (previewEl) { previewEl.src = res.thumbnailUrl || evt.target.result; previewEl.classList.remove('hidden'); }
+        if (wrapEl) wrapEl.classList.add('hidden');
+        wtrToast('Foto meter berhasil diunggah.');
+      } else {
+        document.getElementById('wtr-foto').value = '';
+        if (labelEl) labelEl.innerText = 'Gagal upload, coba lagi';
+        wtrToast('Upload foto gagal. Silakan coba lagi.');
+      }
+    }).catch(() => {
+      document.getElementById('wtr-foto').value = '';
+      if (labelEl) labelEl.innerText = 'Gagal upload, coba lagi';
+    });
+  };
+  reader.readAsDataURL(file);
+});
+
+function wtrSubmitReading(confirmDup) {
+  const payload = {
+    rusun: document.getElementById('wtr-rusun').value,
+    tower: document.getElementById('wtr-tower').value,
+    lantai: document.getElementById('wtr-lantai').value,
+    unit: document.getElementById('wtr-unit').value,
+    tanggal: document.getElementById('wtr-tanggal').value,
+    meterAwal: document.getElementById('wtr-awal').value,
+    meterAkhir: document.getElementById('wtr-akhir').value,
+    petugas: document.getElementById('wtr-petugas').value || wtrNama,
+    catatan: document.getElementById('wtr-catatan').value,
+    foto: document.getElementById('wtr-foto').value,
+    confirmDuplicate: !!confirmDup
+  };
+  if (!payload.rusun || !payload.tower || !payload.lantai || !payload.unit) { wtrMsg('Lengkapi lokasi unit (Rusun/Tower/Lantai/Unit) terlebih dahulu.', 'error'); return; }
+  if (!payload.tanggal) { wtrMsg('Tanggal pencatatan wajib diisi.', 'error'); return; }
+  if (payload.meterAwal === '' || payload.meterAkhir === '') { wtrMsg('Meter awal dan meter akhir wajib diisi.', 'error'); return; }
+  if (!payload.foto) { wtrMsg('Foto meter air wajib diambil sebagai dokumentasi sebelum pencatatan bisa disimpan.', 'error'); return; }
+
+  const btn = document.getElementById('wtr-submit-btn');
+  btn.disabled = true; btn.classList.add('opacity-60');
+  gasRun('saveWaterReading', payload).then(r => {
+    btn.disabled = false; btn.classList.remove('opacity-60');
+    if (r && r.duplicate) {
+      if (confirm(r.message + '\n\nSimpan sebagai catatan tambahan?')) wtrSubmitReading(true);
+      return;
+    }
+    if (!r || !r.success) { wtrMsg((r && r.message) || 'Gagal menyimpan data.', 'error'); return; }
+    wtrMsg(r.message, (r.statusAnomali === 'Anomali' || r.statusAnomali === 'Tinggi') ? 'warn' : 'ok');
+    document.getElementById('wtr-awal').value = '';
+    document.getElementById('wtr-akhir').value = '';
+    document.getElementById('wtr-pemakaian').value = '';
+    document.getElementById('wtr-catatan').value = '';
+    document.getElementById('wtr-foto').value = '';
+    document.getElementById('wtr-foto-preview').classList.add('hidden');
+    document.getElementById('wtr-foto-wrap').classList.remove('hidden');
+    document.getElementById('wtr-foto-label').innerText = 'Ambil / Pilih Foto Meter';
+    wtrToast('Pencatatan tersimpan.');
+  }).catch(e => { btn.disabled = false; btn.classList.remove('opacity-60'); wtrMsg('Gagal menyimpan: ' + e, 'error'); });
+}
+
+// ── Riwayat Saya ──
+function wtrRefreshRiwayat() {
+  const list = document.getElementById('wtr-riwayat-list');
+  list.innerHTML = '<div class="text-center py-10 text-slate-400 text-xs"><div class="loader mx-auto mb-2"></div>Memuat riwayat...</div>';
+  gasRun('getWaterReadingsByPetugas', wtrNama).then(rows => {
+    rows = rows || [];
+    if (!rows.length) { list.innerHTML = '<div class="text-center py-10 text-slate-400 text-xs"><i class="fas fa-inbox text-2xl mb-2 block"></i>Belum ada riwayat pencatatan.</div>'; return; }
+    list.innerHTML = rows.map(r => `
+      <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-100 flex gap-3">
+        ${r.Foto_Meter ? `<a href="${r.Foto_Meter}" target="_blank"><img src="${r.Foto_Meter}" class="w-16 h-16 rounded-lg object-cover border border-slate-100" onerror="this.style.display='none'"></a>` : `<div class="w-16 h-16 rounded-lg bg-slate-100 flex items-center justify-center text-slate-300"><i class="fas fa-image"></i></div>`}
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <p class="font-semibold text-slate-800 text-sm truncate">${wtrEsc(r.Rusun)} · T${wtrEsc(r.Tower)}-${wtrEsc(r.Unit)}</p>
+            ${r.Status_Data === 'Dibatalkan' ? '<span class="wtr-status-badge" style="background:#f1f5f9;color:#64748b">Dibatalkan</span>' : wtrStatusBadge(r.Status_Anomali)}
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5">${wtrEsc(r.Tanggal)} · Pemakaian <b class="text-slate-700">${wtrFmt(r.Pemakaian)} m³</b></p>
+          ${r.Catatan ? `<p class="text-[11px] text-slate-400 mt-0.5 truncate">${wtrEsc(r.Catatan)}</p>` : ''}
+        </div>
+      </div>`).join('');
+  }).catch(e => { list.innerHTML = '<div class="text-center py-10 text-red-400 text-xs">Gagal memuat riwayat: ' + wtrEsc(e) + '</div>'; });
+}
+</script>
+</body>
+</html>
