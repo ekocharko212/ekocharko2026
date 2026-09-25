@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>Housekeeping - Rusun ASN IKN</title>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     CSS DASAR (fallback) — TIDAK bergantung pada Tailwind CDN.
+     Kalau CDN Tailwind lambat/gagal dimuat (jaringan kantor/pemerintah
+     yang memblokir domain CDN tertentu, koneksi lemah, dsb), tampilan
+     inti (halaman login & kerangka aplikasi) TETAP terlihat & bisa
+     dipakai — bukan layar putih kosong. Saat Tailwind berhasil dimuat,
+     class utility-nya otomatis menimpa (override) style dasar ini.
+     ══════════════════════════════════════════════════════════════════ -->
+<style>
+  html,body{ margin:0; padding:0; min-height:100vh; background:#f1f5f9; color:#1e293b;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Inter',sans-serif; }
+  *,*::before,*::after{ box-sizing:border-box; }
+  button{ cursor:pointer; font-family:inherit; }
+  input,select,textarea{ font-size:16px; font-family:inherit; } /* cegah auto-zoom iOS */
+  .hidden{ display:none !important; }
+  #hk-gate{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;
+    background:linear-gradient(160deg,#047857,#065f46,#0f172a); }
+  #hk-gate > div{ width:100%; max-width:384px; background:#fff; border-radius:16px;
+    box-shadow:0 20px 40px rgba(0,0,0,.25); padding:24px; }
+  #hk-gate input{ width:100%; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-top:4px; }
+  #hk-gate button{ width:100%; background:#10b981; color:#fff; font-weight:600; border:none;
+    border-radius:10px; padding:12px; margin-top:12px; }
+  #hk-app{ min-height:100vh; display:flex; flex-direction:column; }
+  #hk-app main{ flex:1; padding:16px; padding-bottom:112px; max-width:672px; width:100%; margin:0 auto; }
+  #hk-bottom-nav{ position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid #e2e8f0;
+    display:flex; justify-content:space-around; align-items:center; padding:8px 0; z-index:30; }
+  select,input[type=text],input[type=password],textarea{ border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px; background:#fff; }
+  button[onclick]{ border-radius:10px; }
+  .safe-bottom{ padding-bottom:env(safe-area-inset-bottom); }
+  .safe-top{ padding-top:env(safe-area-inset-top); }
+  #hk-load-fallback-msg{ position:fixed; inset:0; z-index:9999; background:#f1f5f9; color:#334155;
+    display:none; align-items:center; justify-content:center; text-align:center; padding:24px;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
+
+.hk-command-hero{background:linear-gradient(135deg,#064e3b,#047857 52%,#10b981);color:#fff;border-radius:24px;padding:24px;display:flex;justify-content:space-between;align-items:center;gap:20px;box-shadow:0 18px 45px rgba(6,78,59,.22);margin-bottom:14px}.hk-command-hero h1{font-size:24px;letter-spacing:.02em;margin:5px 0 3px;font-weight:900}.hk-command-hero p{font-size:12px;color:#d1fae5;margin:0}.hk-eyebrow,.hk-update{font-size:9px;font-weight:800;letter-spacing:.12em;color:#a7f3d0}.hk-update{margin-top:13px;letter-spacing:.02em}.hk-live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#6ee7b7;box-shadow:0 0 0 4px rgba(167,243,208,.15);margin-right:6px}.hk-hero-progress{text-align:center;min-width:130px}.hk-ring{--p:0%;width:106px;height:106px;border-radius:50%;background:conic-gradient(#a7f3d0 var(--p),rgba(255,255,255,.16) 0);display:grid;place-items:center;margin:auto;position:relative}.hk-ring:before{content:'';position:absolute;inset:8px;background:#047857;border-radius:50%}.hk-ring>div{position:relative;z-index:1}.hk-ring b{display:block;font-size:23px}.hk-ring span{font-size:9px;color:#d1fae5}.hk-hero-progress small{display:block;margin-top:7px;color:#d1fae5}.hk-kpi-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}.hk-kpi{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;display:flex;gap:10px;align-items:center;box-shadow:0 5px 18px rgba(15,23,42,.05);min-height:100px}.hk-kpi-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#ecfdf5;color:#059669}.hk-kpi.blue .hk-kpi-icon{background:#eff6ff;color:#2563eb}.hk-kpi.red .hk-kpi-icon{background:#fef2f2;color:#dc2626}.hk-kpi.progress .hk-kpi-icon{background:#f0fdf4;color:#047857}.hk-kpi small{display:block;font-size:8px;font-weight:900;color:#64748b;letter-spacing:.06em}.hk-kpi strong{display:block;font-size:25px;line-height:1.1;color:#0f172a}.hk-kpi em{font-size:9px;color:#94a3b8;font-style:normal}.hk-card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:16px;box-shadow:0 6px 22px rgba(15,23,42,.045);margin-bottom:14px}.hk-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}.hk-card h2{font-size:14px;font-weight:900;color:#0f172a;margin:2px 0}.hk-section-kicker{font-size:8px;letter-spacing:.12em;font-weight:900;color:#059669}.redtext{color:#dc2626}.hk-total-chip,.hk-ready-count,.hk-ok-count,.hk-alert-count{background:#f0fdf4;color:#047857;border-radius:12px;padding:7px 10px;text-align:center}.hk-total-chip b,.hk-ready-count,.hk-ok-count,.hk-alert-count{font-size:16px;font-weight:900}.hk-total-chip span{display:block;font-size:7px;font-weight:800}.hk-alert-count{background:#fef2f2;color:#dc2626;min-width:34px}.hk-stacked{height:34px;border-radius:10px;overflow:hidden;background:#f1f5f9;display:flex}.hk-stack-seg{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:9px;font-weight:900;min-width:2px;transition:width .5s}.hk-stack-clean{background:#059669}.hk-stack-progress{background:#f59e0b}.hk-stack-not{background:#dc2626}.hk-stack-ready{background:#2563eb}.hk-legend{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.hk-legend-item{font-size:9px;color:#64748b}.hk-legend-item b{color:#0f172a;font-size:12px}.hk-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}.hk-rusun-list{display:grid;gap:10px}.hk-rusun{border:1px solid #e2e8f0;border-radius:13px;padding:11px}.hk-rusun-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.hk-rusun-top strong{font-size:12px}.hk-rusun-top span{font-size:9px;color:#64748b}.hk-tower{display:grid;grid-template-columns:95px 1fr 48px;gap:8px;align-items:center;margin:6px 0}.hk-tower-label{font-size:9px;color:#475569;font-weight:700}.hk-tower-bar{height:12px;border-radius:99px;overflow:hidden;background:#f1f5f9;display:flex}.hk-tower-clean{background:#059669}.hk-tower-not{background:#fecaca}.hk-tower-meta{text-align:right;font-size:8px;color:#64748b}.hk-two-col{display:grid;grid-template-columns:1.25fr .75fr;gap:14px}.hk-table-tools{display:flex;gap:7px;margin-bottom:9px}.hk-table-tools input,.hk-table-tools select{min-width:0;border:1px solid #e2e8f0;border-radius:9px;padding:8px 9px;font-size:10px;background:#f8fafc;outline:none}.hk-table-tools input{flex:1}.hk-table-tools select{max-width:125px}.hk-unit-row{display:grid;grid-template-columns:60px 1fr 1fr 72px;gap:8px;align-items:center;padding:9px 4px;border-bottom:1px solid #f1f5f9;font-size:9px}.hk-unit-row:last-child{border-bottom:0}.hk-priority{font-size:7px;font-weight:900;padding:4px 6px;border-radius:6px;text-align:center}.hk-high{background:#fee2e2;color:#b91c1c}.hk-medium{background:#fef3c7;color:#b45309}.hk-low{background:#dcfce7;color:#15803d}.hk-status-clean{background:#dcfce7;color:#047857}.hk-pagination{display:flex;justify-content:flex-end;gap:5px;margin-top:8px}.hk-pagination button{border:1px solid #e2e8f0;background:#fff;border-radius:7px;padding:5px 8px;font-size:9px}.hk-ready-sub{font-size:9px;color:#94a3b8;margin:-7px 0 12px}.hk-ready-rusun{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f1f5f9;font-size:10px}.hk-ready-rusun b{color:#047857;font-size:15px}.hk-performance-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.hk-performance-grid>div{background:#f8fafc;border-radius:10px;padding:10px}.hk-performance-grid small{display:block;color:#64748b;font-size:8px}.hk-performance-grid b{display:block;color:#0f172a;font-size:18px;margin-top:3px}.hk-trend{display:flex;align-items:end;gap:5px;height:62px;margin-top:14px;border-bottom:1px solid #e2e8f0}.hk-trend i{flex:1;background:linear-gradient(to top,#059669,#a7f3d0);border-radius:4px 4px 0 0;min-height:4px}.hk-action-panel{background:linear-gradient(135deg,#064e3b,#047857);color:#fff;display:flex;justify-content:space-between;gap:20px;align-items:center}.hk-action-panel h2{color:#fff}.hk-action-panel p{color:#d1fae5;font-size:10px;max-width:500px}.hk-action-cards{display:flex;gap:8px}.hk-action-cards>div{min-width:86px;text-align:center;padding:10px;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:rgba(255,255,255,.08)}.hk-action-cards i{display:block;color:#a7f3d0;margin-bottom:5px}.hk-action-cards b{display:block;font-size:20px}.hk-action-cards span{font-size:7px;color:#d1fae5;font-weight:800}@media(max-width:900px){.hk-kpi-grid{grid-template-columns:repeat(2,1fr)}.hk-two-col{grid-template-columns:1fr}.hk-command-hero{padding:18px}.hk-legend{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.hk-kpi-grid{grid-template-columns:1fr 1fr}.hk-kpi{padding:10px}.hk-kpi strong{font-size:20px}.hk-kpi em{display:none}.hk-command-hero h1{font-size:19px}.hk-hero-progress{min-width:92px}.hk-ring{width:84px;height:84px}.hk-table-tools{flex-wrap:wrap}.hk-table-tools input{flex-basis:100%}.hk-action-panel{display:block}.hk-action-cards{margin-top:12px}.hk-tower{grid-template-columns:72px 1fr 42px}}
+</style>
+
+<!-- Tailwind Play CDN (memperkaya tampilan). Diberi onerror + timeout fallback di bawah:
+     kalau gagal/lambat dimuat, style dasar di atas tetap membuat aplikasi bisa dipakai. -->
+<script src="https://cdn.tailwindcss.com" onerror="window.__hkTailwindFailed = true;"></script>
+<script>
+  if (window.tailwind) {
+    tailwind.config = { darkMode: 'class', theme: { extend: { colors: {
+      hk: { 500:'#10b981', 600:'#059669', 700:'#047857' }
+    } } } };
+  }
+  // Jaga-jaga: kalau Tailwind Play CDN gagal/lambat dimuat (mis. diblokir jaringan
+  // kantor/pemerintah), coba fallback stylesheet Tailwind dari CDN lain setelah 2.5 detik.
+  setTimeout(function(){
+    if (!window.tailwind || window.__hkTailwindFailed) {
+      var l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = 'https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css';
+      document.head.appendChild(l);
+    }
+  }, 2500);
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      onerror="this.onerror=null; this.href='https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css';">
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght=400;500;600;700;800&display=swap');
+  body { font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif; -webkit-tap-highlight-color: transparent; }
+  *,*::before,*::after{ transition-property:background-color,border-color,color,fill,stroke,box-shadow; transition-duration:200ms; transition-timing-function:ease-in-out; }
+  .tab-content{ display:none; } .tab-content.active{ display:block; }
+  .bottom-tab.active{ color:#10b981; }
+  .bottom-tab.active i{ transform:translateY(-2px); }
+  .loader{ border:3px solid #e2e8f0; border-top:3px solid #10b981; border-radius:50%; width:32px; height:32px; animation:spin .8s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+  input,select,textarea{ font-size:16px; } /* cegah auto-zoom iOS */
+</style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 min-h-screen">
+
+<!-- ══════════════ GATE: Kode Akses ══════════════ -->
+<div id="hk-gate" class="min-h-screen flex items-center justify-center p-5 bg-gradient-to-br from-emerald-700 via-emerald-800 to-slate-900">
+  <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl shadow-2xl p-6">
+    <div class="flex flex-col items-center mb-5">
+      <div class="w-16 h-16 rounded-2xl bg-emerald-500 flex items-center justify-center mb-3 shadow-lg shadow-emerald-500/30">
+        <i class="fas fa-broom text-white text-2xl"></i>
+      </div>
+      <h1 class="text-lg font-bold text-slate-800 dark:text-slate-100 text-center">Aplikasi Housekeeping</h1>
+      <p class="text-xs text-slate-400 text-center mt-1">Rusun ASN IKN · Khusus Petugas &amp; Supervisor HK</p>
+    </div>
+    <div class="space-y-3">
+      <div>
+        <label class="text-xs font-semibold text-slate-500">Nama Petugas</label>
+        <input id="hk-gate-nama" type="text" placeholder="Nama lengkap Anda" autocomplete="name"
+          class="w-full mt-1 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2.5 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100">
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-500">Kode Akses</label>
+        <input id="hk-gate-code" type="password" placeholder="Masukkan kode akses" autocomplete="off"
+          class="w-full mt-1 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2.5 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100"
+          onkeydown="if(event.key==='Enter') hkGateLogin()">
+      </div>
+      <p id="hk-gate-error" class="hidden text-xs text-red-500"><i class="fas fa-circle-exclamation mr-1"></i><span></span></p>
+      <button onclick="hkGateLogin()" id="hk-gate-btn" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-2.5 rounded-lg flex items-center justify-center gap-2">
+        <i class="fas fa-right-to-bracket"></i> Masuk
+      </button>
+      <p class="text-[11px] text-slate-400 text-center pt-1">Belum punya kode akses? Hubungi Supervisor / Admin Rusun ASN.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ APLIKASI HK ══════════════ -->
+<div id="hk-app" class="hidden min-h-screen flex flex-col safe-bottom">
+
+  <!-- Top bar -->
+  <header class="safe-top bg-emerald-600 dark:bg-emerald-700 text-white px-4 pt-3 pb-4 sticky top-0 z-30 shadow-md">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center"><i class="fas fa-broom"></i></div>
+        <div>
+          <p class="font-bold leading-tight text-sm">Housekeeping</p>
+          <p class="text-[11px] text-emerald-100 leading-tight">Rusun ASN IKN</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="hk-role-badge" class="text-[10px] font-bold uppercase tracking-wide bg-white/15 px-2 py-1 rounded-full"></span>
+        <button onclick="hkLogout()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center"><i class="fas fa-arrow-right-from-bracket text-sm"></i></button>
+      </div>
+    </div>
+    <p class="text-xs text-emerald-100 mt-2"><i class="fas fa-user mr-1"></i><span id="hk-nama-tampil">-</span></p>
+  </header>
+
+  <main class="flex-1 overflow-y-auto p-4 pb-28 max-w-2xl w-full mx-auto">
+
+    <!-- TAB: Ringkasan / HOUSEKEEPING COMMAND CENTER -->
+    <div id="tab-ringkasan" class="tab-content active">
+      <section class="hk-command-hero">
+        <div>
+          <div class="hk-eyebrow"><span class="hk-live-dot"></span> OPERATIONAL COMMAND CENTER</div>
+          <h1>DASHBOARD HOUSEKEEPING</h1>
+          <p>Monitoring Kesiapan &amp; Status Cleaning Unit Kosong</p>
+          <div class="hk-update"><i class="fas fa-clock"></i> Update Terakhir: <strong id="hk-dashboard-update">-</strong></div>
+        </div>
+        <div class="hk-hero-progress"><div class="hk-ring" id="hk-progress-ring"><div><b id="hk-kpi-progress">0%</b><span>Cleaning</span></div></div><small><strong id="hk-kpi-clean">0</strong> / <span id="hk-kpi-empty">0</span> unit</small></div>
+      </section>
+
+      <section class="hk-kpi-grid">
+        <div class="hk-kpi neutral"><span class="hk-kpi-icon"><i class="fas fa-door-open"></i></span><div><small>TOTAL UNIT KOSONG</small><strong id="hk-kpi-total-empty">0</strong><em>Unit belum dihuni</em></div></div>
+        <div class="hk-kpi blue"><span class="hk-kpi-icon"><i class="fas fa-circle-check"></i></span><div><small>UNIT AVAILABLE</small><strong id="hk-kpi-available2">0</strong><em>Kosong &amp; cleaning selesai</em></div></div>
+        <div class="hk-kpi emerald"><span class="hk-kpi-icon"><i class="fas fa-broom"></i></span><div><small>SUDAH CLEANING</small><strong id="hk-kpi-clean2">0</strong><em>Cleaning selesai</em></div></div>
+        <div class="hk-kpi red"><span class="hk-kpi-icon"><i class="fas fa-triangle-exclamation"></i></span><div><small>BELUM CLEANING</small><strong id="hk-kpi-notclean">0</strong><em>Action required</em></div></div>
+        <div class="hk-kpi progress"><span class="hk-kpi-icon"><i class="fas fa-chart-pie"></i></span><div><small>PROGRESS CLEANING</small><strong id="hk-kpi-progress2">0%</strong><em id="hk-kpi-progress-detail">0 / 0 unit</em></div></div>
+      </section>
+
+      <section class="hk-card hk-main-status">
+        <div class="hk-card-head"><div><span class="hk-section-kicker">STATUS UNIT</span><h2>Kesiapan Seluruh Unit Kosong</h2></div><div class="hk-total-chip"><b id="hk-status-total">0</b><span>TOTAL UNIT KOSONG</span></div></div>
+        <div class="hk-stacked" id="hk-stacked-bar"></div>
+        <div class="hk-legend" id="hk-status-legend"></div>
+      </section>
+
+      <section class="hk-card">
+        <div class="hk-card-head"><div><span class="hk-section-kicker">DRILL-DOWN OPERASIONAL</span><h2>Sebaran Status Cleaning per Rusun &amp; Tower</h2></div><button class="hk-filter-btn" onclick="hkDashboardFocus('rusun')"><i class="fas fa-expand"></i> Detail</button></div>
+        <div id="hk-rusun-breakdown" class="hk-rusun-list"></div>
+      </section>
+
+      <section class="hk-two-col">
+        <div class="hk-card hk-worklist"><div class="hk-card-head"><div><span class="hk-section-kicker redtext">ACTION REQUIRED</span><h2>Unit Belum Cleaning</h2></div><span class="hk-alert-count" id="hk-action-count">0</span></div><div class="hk-table-tools"><input id="hk-action-search" placeholder="Cari unit / rusun / tower..." oninput="hkRenderDashboardTables()"><select id="hk-action-rusun" onchange="hkRenderDashboardTables()"><option value="">Semua Rusun</option></select><select id="hk-action-status" onchange="hkRenderDashboardTables()"><option value="">Semua Prioritas</option><option>HIGH</option><option>MEDIUM</option><option>LOW</option></select></div><div id="hk-notclean-list"></div><div class="hk-pagination" id="hk-notclean-pages"></div></div>
+        <div class="hk-card hk-ready"><div class="hk-card-head"><div><span class="hk-section-kicker">READY FOR OCCUPANCY</span><h2>Unit Siap Ditempati</h2></div><span class="hk-ready-count" id="hk-ready-count">0</span></div><div class="hk-ready-sub">Kosong, cleaning selesai, tanpa maintenance terbuka</div><div id="hk-ready-breakdown"></div></div>
+      </section>
+
+      <section class="hk-two-col">
+        <div class="hk-card"><div class="hk-card-head"><div><span class="hk-section-kicker">COMPLETED</span><h2>Unit Sudah Cleaning</h2></div><span class="hk-ok-count" id="hk-clean-count">0</span></div><div class="hk-table-tools"><input id="hk-clean-search" placeholder="Search Unit..." oninput="hkRenderDashboardTables()"><select id="hk-clean-rusun" onchange="hkRenderDashboardTables()"><option value="">Semua Rusun</option></select><select id="hk-clean-status" onchange="hkRenderDashboardTables()"><option value="">Semua Status</option><option>Cleaned</option><option>Ready</option></select></div><div id="hk-clean-list"></div><div class="hk-pagination" id="hk-clean-pages"></div></div>
+        <div class="hk-card"><div class="hk-card-head"><div><span class="hk-section-kicker">HOUSEKEEPING PERFORMANCE</span><h2>Performa Cleaning</h2></div></div><div class="hk-performance-grid"><div><small>Cleaning Today</small><b id="hk-perf-today">0</b></div><div><small>Cleaning This Week</small><b id="hk-perf-week">0</b></div><div><small>Remaining</small><b id="hk-perf-remaining">0</b></div><div><small>Daily Target</small><b id="hk-perf-target">100</b></div><div><small>Achievement</small><b id="hk-perf-achievement">0%</b></div></div><div class="hk-trend" id="hk-clean-trend"></div></div>
+      </section>
+
+      <section class="hk-card hk-action-panel"><div><span class="hk-section-kicker">HOUSEKEEPING ACTION REQUIRED</span><h2>Prioritas Pekerjaan</h2><p>Fokuskan tim pada unit kosong yang belum cleaning, kemudian lanjutkan unit yang sedang dalam proses hingga siap ditempati.</p></div><div class="hk-action-cards"><div><i class="fas fa-bolt"></i><b id="hk-urgent">0</b><span>URGENT / HIGH</span></div><div><i class="fas fa-spinner"></i><b id="hk-inprogress">0</b><span>IN PROGRESS</span></div><div><i class="fas fa-check"></i><b id="hk-completed">0</b><span>COMPLETED</span></div></div></section>
+    </div>
+
+    <!-- TAB: Checklist -->
+    <div id="tab-checklist" class="tab-content">
+      <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100 mb-3">Checklist Unit</h2>
+
+      <div class="bg-white dark:bg-slate-900 rounded-xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 mb-4">
+        <div class="grid grid-cols-2 gap-2.5 mb-2.5">
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">Rusun</label>
+            <select id="hk-ck-rusun" class="w-full mt-1 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm" onchange="hkPopulateTower()"><option value="">Pilih</option></select>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">Tower</label>
+            <select id="hk-ck-tower" class="w-full mt-1 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm" onchange="hkPopulateLantai()"><option value="">Pilih</option></select>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">Lantai</label>
+            <select id="hk-ck-lantai" class="w-full mt-1 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm" onchange="hkPopulateUnit()"><option value="">Pilih</option></select>
+          </div>
+          <div id="hk-ck-unit-wrap">
+            <label class="text-[11px] font-semibold text-slate-500">No Unit</label>
+            <select id="hk-ck-unit" class="w-full mt-1 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm"><option value="">Pilih</option></select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 my-3 pb-3 border-b dark:border-slate-800">
+          <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <input type="checkbox" id="hk-ck-mode-unit" checked class="accent-emerald-500 w-3.5 h-3.5" onchange="hkToggleMode()"> <i class="fas fa-door-open text-emerald-500"></i> Checklist Unit
+          </label>
+          <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <input type="checkbox" id="hk-ck-mode-luar" class="accent-emerald-500 w-3.5 h-3.5" onchange="hkToggleMode()"> <i class="fas fa-building text-emerald-500"></i> Luar Unit (Area Lantai)
+          </label>
+        </div>
+
+        <div id="hk-checklist-container" class="space-y-3"></div>
+        <div id="hk-checklist-luar-container" class="hidden space-y-3 mt-3"></div>
+
+        <div class="grid grid-cols-2 gap-3 mt-4">
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">Foto Sebelum</label>
+            <label class="mt-1 flex flex-col items-center justify-center gap-1 h-20 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer bg-slate-50 dark:bg-slate-800">
+              <img id="hk-ck-foto-before-preview" class="hidden h-full w-full object-cover rounded-lg">
+              <span id="hk-ck-foto-before-wrap"><i class="fas fa-camera text-emerald-500"></i><span id="hk-ck-foto-before-label" class="block text-[10px] text-slate-400 mt-1 px-1 text-center">Ambil / Pilih Foto</span></span>
+              <input type="file" id="hk-ck-foto-before-input" accept="image/*" capture="environment" class="hidden">
+            </label>
+            <input type="hidden" id="hk-ck-foto-before">
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">Foto Sesudah</label>
+            <label class="mt-1 flex flex-col items-center justify-center gap-1 h-20 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer bg-slate-50 dark:bg-slate-800">
+              <img id="hk-ck-foto-after-preview" class="hidden h-full w-full object-cover rounded-lg">
+              <span id="hk-ck-foto-after-wrap"><i class="fas fa-camera text-emerald-500"></i><span id="hk-ck-foto-after-label" class="block text-[10px] text-slate-400 mt-1 px-1 text-center">Ambil / Pilih Foto</span></span>
+              <input type="file" id="hk-ck-foto-after-input" accept="image/*" capture="environment" class="hidden">
+            </label>
+            <input type="hidden" id="hk-ck-foto-after">
+          </div>
+        </div>
+
+        <div class="mt-3">
+          <label class="text-[11px] font-semibold text-slate-500">Catatan</label>
+          <textarea id="hk-ck-catatan" rows="2" class="w-full mt-1 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between mt-4 pt-3 border-t dark:border-slate-800">
+          <div class="text-sm text-slate-500">Nilai: <span id="hk-ck-score" class="font-bold text-emerald-500 text-base">0</span>/100</div>
+        </div>
+        <button onclick="hkSubmitChecklist()" id="hk-ck-submit-btn" class="w-full mt-3 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-3 rounded-xl flex items-center justify-center gap-2">
+          <i class="fas fa-paper-plane"></i> Kirim ke Supervisor
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB: Maintenance -->
+    <div id="tab-maintenance" class="tab-content">
+      <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100 mb-3">Lapor Kerusakan</h2>
+      <div class="bg-white dark:bg-slate-900 rounded-xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">Rusun</label>
+            <select id="hk-mt-rusun" class="w-full mt-1 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm" onchange="hkPopulateTower('mt')"><option value="">Pilih</option></select>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">Tower</label>
+            <select id="hk-mt-tower" class="w-full mt-1 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm" onchange="hkPopulateLantai('mt')"><option value="">Pilih</option></select>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">Lantai</label>
+            <select id="hk-mt-lantai" class="w-full mt-1 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm" onchange="hkPopulateUnit('mt')"><option value="">Pilih</option></select>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">No Unit</label>
+            <select id="hk-mt-unit" class="w-full mt-1 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm"><option value="">Pilih</option></select>
+          </div>
+        </div>
+        <input id="hk-mt-jenis" placeholder="Jenis kerusakan (mis. AC bocor)" class="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2.5 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm">
+        <div class="grid grid-cols-1 gap-2.5">
+          <div>
+            <label class="text-[11px] font-semibold text-slate-500">Prioritas</label>
+            <select id="hk-mt-prioritas" class="w-full mt-1 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2.5 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm">
+              <option>Rendah</option><option>Sedang</option><option selected>Tinggi</option><option>Darurat</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-500">Foto Kerusakan</label>
+          <label class="mt-1 flex flex-col items-center justify-center gap-1 h-24 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer bg-slate-50 dark:bg-slate-800">
+            <img id="hk-mt-foto-preview" class="hidden h-full w-full object-cover rounded-lg">
+            <span id="hk-mt-foto-wrap"><i class="fas fa-camera text-red-500"></i><span id="hk-mt-foto-label" class="block text-[10px] text-slate-400 mt-1">Ambil / Pilih Foto</span></span>
+            <input type="file" id="hk-mt-foto-input" accept="image/*" capture="environment" class="hidden">
+          </label>
+          <input type="hidden" id="hk-mt-foto">
+        </div>
+        <textarea id="hk-mt-catatan" rows="2" placeholder="Catatan tambahan" class="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm"></textarea>
+        <button onclick="hkSubmitMaintenance()" id="hk-mt-submit-btn" class="w-full bg-red-500 hover:bg-red-600 text-white font-semibold py-3 rounded-xl flex items-center justify-center gap-2">
+          <i class="fas fa-paper-plane"></i> Kirim Laporan
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB: Riwayat -->
+    <div id="tab-riwayat" class="tab-content">
+      <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100 mb-3">Riwayat Saya</h2>
+      <div id="hk-riwayat-list" class="space-y-2"><p class="text-xs text-slate-400 text-center py-6">Memuat...</p></div>
+    </div>
+
+    <!-- TAB: Supervisor (khusus role Supervisor) — Inspeksi Unit & Kinerja HK -->
+    <div id="tab-supervisor" class="tab-content">
+      <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100 mb-3">Panel Supervisor</h2>
+
+      <div class="grid grid-cols-2 gap-2 mb-4 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+        <button id="hk-subtab-btn-inspeksi" onclick="hkSwitchSupSub('inspeksi')" class="py-2 rounded-lg text-xs font-semibold bg-emerald-500 text-white"><i class="fas fa-user-check mr-1"></i>Persetujuan</button>
+        <button id="hk-subtab-btn-kinerja" onclick="hkSwitchSupSub('kinerja')" class="py-2 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-300"><i class="fas fa-chart-line mr-1"></i>Kinerja HK</button>
+      </div>
+
+      <!-- Sub: Persetujuan (QC) — Supervisor hanya melihat ringkasan, TIDAK melihat detail checklist -->
+      <div id="hk-sub-inspeksi" class="hk-sup-sub">
+        <p class="text-xs text-slate-400 mb-3">Lakukan inspeksi langsung di lapangan, lalu Terima (beri nilai) atau Tolak (beri alasan) pekerjaan petugas.</p>
+        <div id="hk-inspeksi-list" class="space-y-2"><p class="text-xs text-slate-400 text-center py-6">Memuat...</p></div>
+      </div>
+
+      <!-- Sub: Kinerja HK -->
+      <div id="hk-sub-kinerja" class="hk-sup-sub hidden">
+        <div class="flex items-center justify-between mb-3">
+          <p class="text-xs text-slate-400">Skor otomatis dari nilai checklist &amp; tingkat lulus inspeksi.</p>
+          <select id="hk-kj-periode" class="text-xs border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1.5 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200" onchange="hkRefreshKinerja()"></select>
+        </div>
+        <div id="hk-kinerja-list" class="space-y-2"><p class="text-xs text-slate-400 text-center py-6">Memuat...</p></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Bottom nav -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex justify-around items-center py-2 safe-bottom z-30" id="hk-bottom-nav">
+    <button class="bottom-tab active flex flex-col items-center gap-0.5 px-3 py-1 text-slate-500 dark:text-slate-400 text-[10px] font-semibold" data-tab="ringkasan" onclick="hkSwitchTab('ringkasan')"><i class="fas fa-house text-base"></i>Ringkasan</button>
+    <button id="hk-nav-checklist" class="bottom-tab flex flex-col items-center gap-0.5 px-3 py-1 text-slate-500 dark:text-slate-400 text-[10px] font-semibold" data-tab="checklist" onclick="hkSwitchTab('checklist')"><i class="fas fa-clipboard-check text-base"></i>Checklist</button>
+    <button class="bottom-tab flex flex-col items-center gap-0.5 px-3 py-1 text-slate-500 dark:text-slate-400 text-[10px] font-semibold" data-tab="maintenance" onclick="hkSwitchTab('maintenance')"><i class="fas fa-tools text-base"></i>Kerusakan</button>
+    <button class="bottom-tab flex flex-col items-center gap-0.5 px-3 py-1 text-slate-500 dark:text-slate-400 text-[10px] font-semibold" data-tab="riwayat" onclick="hkSwitchTab('riwayat')"><i class="fas fa-clock-rotate-left text-base"></i>Riwayat</button>
+    <button id="hk-nav-supervisor" class="hidden bottom-tab flex flex-col items-center gap-0.5 px-3 py-1 text-slate-500 dark:text-slate-400 text-[10px] font-semibold" data-tab="supervisor" onclick="hkSwitchTab('supervisor')"><i class="fas fa-user-tie text-base"></i>Supervisor</button>
+  </nav>
+</div>
+
+<!-- Modal: Terima Pekerjaan (Approve + Skor) -->
+<div id="hk-approve-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div class="bg-white dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl w-full max-w-sm p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-slate-800 dark:text-slate-100"><i class="fas fa-check-circle text-emerald-500 mr-1.5"></i>Terima Pekerjaan</h3>
+      <button onclick="hkCloseInspeksiModals()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center"><i class="fas fa-xmark"></i></button>
+    </div>
+    <p class="text-xs text-slate-400 mb-3"><span id="hk-appr-modal-info" class="font-semibold text-slate-600 dark:text-slate-300"></span></p>
+    <div id="hk-appr-modal-nilai-wrap" class="mt-1 mb-1"></div>
+    <p class="text-[11px] text-slate-400 mb-3" id="hk-appr-modal-nilai-hint">Nilai ini akan tersimpan otomatis sebagai evaluasi kinerja petugas.</p>
+    <label class="text-xs font-semibold text-slate-500">Catatan (opsional)</label>
+    <textarea id="hk-appr-modal-catatan" rows="2" placeholder="Catatan hasil inspeksi (opsional)" class="w-full mt-1 mb-4 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm"></textarea>
+    <button onclick="hkSubmitApprove()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-2.5 rounded-lg"><i class="fas fa-check mr-1"></i> Terima &amp; Simpan Nilai</button>
+  </div>
+</div>
+
+<!-- Modal: Tolak Pekerjaan (Reject + Alasan wajib) -->
+<div id="hk-reject-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div class="bg-white dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl w-full max-w-sm p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-slate-800 dark:text-slate-100"><i class="fas fa-xmark-circle text-red-500 mr-1.5"></i>Tolak Pekerjaan</h3>
+      <button onclick="hkCloseInspeksiModals()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center"><i class="fas fa-xmark"></i></button>
+    </div>
+    <p class="text-xs text-slate-400 mb-3"><span id="hk-rej-modal-info" class="font-semibold text-slate-600 dark:text-slate-300"></span></p>
+    <label class="text-xs font-semibold text-slate-500">Alasan Penolakan / Catatan Perbaikan <span class="text-red-500">*</span></label>
+    <textarea id="hk-rej-modal-catatan" rows="3" placeholder="Jelaskan bagian mana yang perlu diperbaiki..." class="w-full mt-1 mb-1 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm"></textarea>
+    <p class="text-[11px] text-slate-400 mb-4">Petugas akan diminta mengerjakan ulang & mengirim checklist kembali.</p>
+    <button onclick="hkSubmitReject()" class="w-full bg-red-500 hover:bg-red-600 text-white font-semibold py-2.5 rounded-lg"><i class="fas fa-xmark mr-1"></i> Tolak &amp; Kirim Catatan</button>
+  </div>
+</div>
+
+<!-- Modal: Beri Penilaian Kinerja -->
+<div id="hk-kj-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div class="bg-white dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl w-full max-w-sm p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-slate-800 dark:text-slate-100">Beri Penilaian Kinerja</h3>
+      <button onclick="hkCloseKinerjaModal()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center"><i class="fas fa-xmark"></i></button>
+    </div>
+    <p class="text-xs text-slate-400 mb-3">Petugas: <span id="hk-kj-modal-nama" class="font-semibold text-slate-600 dark:text-slate-300"></span></p>
+    <label class="text-xs font-semibold text-slate-500">Skor Kinerja (0-100)</label>
+    <input id="hk-kj-modal-skor" type="number" min="0" max="100" placeholder="mis. 85" class="w-full mt-1 mb-3 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2.5 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm">
+    <label class="text-xs font-semibold text-slate-500">Catatan Supervisor</label>
+    <textarea id="hk-kj-modal-catatan" rows="3" placeholder="Catatan penilaian (opsional)" class="w-full mt-1 mb-4 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm"></textarea>
+    <button onclick="hkSubmitKinerja()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-2.5 rounded-lg"><i class="fas fa-check mr-1"></i> Simpan Penilaian</button>
+  </div>
+</div>
+
+<!-- Loading overlay -->
+<div id="hk-loading" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center">
+  <div class="bg-white dark:bg-slate-900 rounded-xl px-6 py-5 flex flex-col items-center gap-3">
+    <div class="loader"></div>
+    <p class="text-xs text-slate-500" id="hk-loading-text">Memproses...</p>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="hk-toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-sm px-4 py-2.5 rounded-lg shadow-xl max-w-[90%] text-center"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// APLIKASI HOUSEKEEPING (standalone) — Rusun ASN IKN
+// Menggunakan backend GAS yang sama dengan Aplikasi Utama (1 database)
+// ═══════════════════════════════════════════════════════════════
+
+// Jaga-jaga lintas platform: kalau ada error JS tak terduga yang lolos dari try/catch
+// (mis. akibat browser/webview lama), jangan biarkan layar diam putih kosong —
+// tampilkan pesan singkat + tombol muat ulang, sekali saja per sesi.
+(function () {
+  var shown = false;
+  window.addEventListener('error', function (e) {
+    if (shown) return; shown = true;
+    var box = document.createElement('div');
+    box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#f1f5f9;color:#334155;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:-apple-system,sans-serif;';
+    box.innerHTML = '<p style="font-weight:700;font-size:16px;margin-bottom:6px;">Aplikasi gagal dimuat sempurna</p>' +
+      '<p style="font-size:13px;color:#64748b;max-width:320px;margin-bottom:16px;">Coba periksa koneksi internet Anda, lalu muat ulang halaman.</p>' +
+      '<button onclick="location.reload()" style="background:#10b981;color:#fff;font-weight:600;border:none;border-radius:10px;padding:10px 20px;">Muat Ulang</button>';
+    document.body.appendChild(box);
+  });
+})();
+
+const HK_CATEGORIES = {
+  'Ruang Dapur':                 ['Kompor & tabung gas berfungsi baik','Kitchen set & rak dapur bersih','Wastafel dapur tidak tersumbat','Lantai dapur bersih & tidak licin','Sampah dibuang'],
+  'Meja & Kursi Makan':          ['Meja makan bersih & kokoh','Kursi makan lengkap & tidak rusak'],
+  'Meja & Kursi Tamu':           ['Meja tamu bersih & kokoh','Kursi/sofa tamu bersih & tidak rusak','Lantai ruang tamu disapu & dipel'],
+  'Kamar Mandi Luar':            ['Toilet disikat & bersih','Wastafel bersih & berfungsi','Shower/keran mengalir baik','Saluran air tidak tersumbat','Bau ruangan segar'],
+  'Ruang Cuci + Jemur':          ['Area cuci bersih','Saluran pembuangan lancar','Jemuran berfungsi baik','Tidak ada genangan air'],
+  'Kamar Utama + Kamar Mandi':   ['Kasur dalam kondisi baik','Bantal & guling bersih','Sprei terpasang rapi & bersih','Lemari pakaian bersih & berfungsi','Shower kamar mandi utama mengalir baik','Wastafel kamar mandi utama bersih','Toilet kamar mandi utama bersih'],
+  'Kamar Anak-1':                ['Kasur dalam kondisi baik','Bantal & guling bersih','Sprei terpasang rapi & bersih','Lemari pakaian bersih & berfungsi','Meja belajar bersih','Kursi belajar tidak rusak'],
+  'Kamar Anak-2':                ['Kasur dalam kondisi baik','Bantal & guling bersih','Sprei terpasang rapi & bersih','Lemari pakaian bersih & berfungsi','Meja belajar bersih','Kursi belajar tidak rusak'],
+  'Kelistrikan & Elektronik':    ['Semua lampu menyala normal','Stop kontak & saklar berfungsi','MCB / listrik normal','AC dingin & berfungsi','TV & elektronik lain berfungsi'],
+  'Keamanan (Safety)':           ['APAR tersedia & masih berlaku','Detektor asap berfungsi','Pintu & jendela terkunci baik','Kunci pintu utama berfungsi normal']
+};
+const HK_CATEGORIES_LUAR = {
+  'Koridor Lantai':          ['Lantai koridor bersih & tidak licin','Dinding & plafon koridor bersih','Penerangan koridor menyala normal','Tidak ada sampah/barang berserakan'],
+  'Railing & Pagar':         ['Railing koridor/balkon kokoh & tidak berkarat','Pagar pengaman terpasang aman'],
+  'Tangga':                  ['Anak tangga bersih & tidak licin','Pencahayaan tangga berfungsi baik','Tidak ada barang menghalangi tangga'],
+  'Railing Tangga':          ['Railing tangga kokoh & tidak longgar','Railing tangga bebas karat/kerusakan'],
+  'Lift':                    ['Lift berfungsi normal','Kabin lift bersih','Tombol & indikator lift berfungsi','Pencahayaan dalam lift baik'],
+  'Planter Box / Tanaman':   ['Tanaman terawat & tidak layu/mati','Media tanam rapi, bebas gulma & sampah'],
+  'Meja & Kursi Teras':      ['Meja teras bersih & kokoh','Kursi teras bersih & tidak rusak'],
+  'Bak Sampah':              ['Bak sampah bersih & tidak meluap','Tertutup baik & tidak berbau'],
+  'Lainnya (Area Umum)':     ['Area umum bebas coretan/vandalisme','APAR area umum tersedia & mudah dijangkau']
+};
+
+let hkRole = '';      // 'petugas' | 'supervisor'
+let hkNama = '';
+let hkBundle = { housekeeping: [], maintenance: [], units: [] };
+
+// ── Helper: panggil backend GAS dengan Promise, fallback mode preview lokal ──
+function gasRun(fn, ...args) {
+  return new Promise((resolve, reject) => {
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](...args);
+    } else {
+      // Mode pratinjau lokal (di luar GAS) — sekadar agar tidak error saat dites di browser biasa
+      setTimeout(() => {
+        if (fn === 'verifyHKAccess') resolve({ success: args[0] === 'demo', role: 'supervisor' });
+        else if (fn === 'getHousekeepingBundle') resolve(hkBundle);
+        else if (fn === 'getInspeksiHKPending') resolve((hkBundle.housekeeping || []).filter(h => h.Status_Baru === 'Waiting Inspection'));
+        else resolve({ success: true, message: 'Mode pratinjau lokal.' });
+      }, 300);
+    }
+  });
+}
+
+// ── Helper DOM aman-null: elemen yang sudah tidak ada di layout (sisa refactor
+// tampilan) tidak boleh lagi menghentikan seluruh proses boot aplikasi.
+function hkEl(id) { return document.getElementById(id); }
+function hkSetText(id, v) { const e = hkEl(id); if (e) e.textContent = v; return !!e; }
+function hkSetHTML(id, v) { const e = hkEl(id); if (e) e.innerHTML = v; return !!e; }
+function hkToggleHidden(id, cond) { const e = hkEl(id); if (e) e.classList.toggle('hidden', cond); return !!e; }
+
+function hkShowLoading(text) {
+  document.getElementById('hk-loading-text').innerText = text || 'Memproses...';
+  document.getElementById('hk-loading').classList.remove('hidden');
+}
+function hkHideLoading() { document.getElementById('hk-loading').classList.add('hidden'); }
+function hkToast(msg) {
+  const t = document.getElementById('hk-toast');
+  t.innerText = msg; t.classList.remove('hidden');
+  setTimeout(() => t.classList.add('hidden'), 2800);
+}
+
+// ── Gate / Login ──
+function hkGateLogin() {
+  const nama = document.getElementById('hk-gate-nama').value.trim();
+  const code = document.getElementById('hk-gate-code').value.trim();
+  const errEl = document.getElementById('hk-gate-error');
+  errEl.classList.add('hidden');
+  if (!nama) { errEl.querySelector('span').innerText = 'Nama petugas wajib diisi.'; errEl.classList.remove('hidden'); return; }
+  if (!code) { errEl.querySelector('span').innerText = 'Kode akses wajib diisi.'; errEl.classList.remove('hidden'); return; }
+
+  const btn = document.getElementById('hk-gate-btn');
+  btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memeriksa...';
+
+  gasRun('verifyHKAccess', code).then(res => {
+    btn.disabled = false; btn.innerHTML = '<i class="fas fa-right-to-bracket"></i> Masuk';
+    if (res && res.success) {
+      hkRole = res.role; hkNama = nama;
+      try {
+        localStorage.setItem('hk_role', hkRole);
+        localStorage.setItem('hk_nama', hkNama);
+      } catch (e) {}
+      hkEnterApp();
+    } else {
+      errEl.querySelector('span').innerText = (res && res.message) || 'Kode akses salah.';
+      errEl.classList.remove('hidden');
+    }
+  }).catch(e => {
+    btn.disabled = false; btn.innerHTML = '<i class="fas fa-right-to-bracket"></i> Masuk';
+    errEl.querySelector('span').innerText = 'Gagal terhubung: ' + e;
+    errEl.classList.remove('hidden');
+  });
+}
+
+function hkLogout() {
+  if (!confirm('Keluar dari Aplikasi Housekeeping?')) return;
+  try { localStorage.removeItem('hk_role'); localStorage.removeItem('hk_nama'); } catch (e) {}
+  hkRole = ''; hkNama = '';
+  document.getElementById('hk-app').classList.add('hidden');
+  document.getElementById('hk-gate').classList.remove('hidden');
+  document.getElementById('hk-gate-code').value = '';
+}
+
+function hkEnterApp() {
+  document.getElementById('hk-gate').classList.add('hidden');
+  document.getElementById('hk-app').classList.remove('hidden');
+  document.getElementById('hk-nama-tampil').innerText = hkNama;
+  document.getElementById('hk-role-badge').innerText = hkRole === 'supervisor' ? 'Supervisor' : 'Petugas HK';
+  const isSupervisor = hkRole === 'supervisor';
+  hkToggleHidden('hk-nav-supervisor', !isSupervisor);
+  // Supervisor tidak mengisi/melihat checklist — hanya QC (Terima/Tolak) di Panel Supervisor.
+  hkToggleHidden('hk-nav-checklist', isSupervisor);
+  hkToggleHidden('hk-btn-checklist', isSupervisor);
+  hkToggleHidden('hk-btn-supervisor-shortcut', !isSupervisor);
+  renderHKChecklistForm();
+  hkRefreshBundle();
+}
+
+// ── Auto-login jika sudah pernah masuk di device ini ──
+(function hkAutoLogin() {
+  try {
+    const r = localStorage.getItem('hk_role');
+    const n = localStorage.getItem('hk_nama');
+    if (r && n) { hkRole = r; hkNama = n; hkEnterApp(); }
+  } catch (e) {
+    // Jangan pernah menelan error boot tanpa jejak — inilah penyebab dashboard
+    // bisa tampil kosong total tanpa pesan apa pun.
+    console.error('Auto-login HK gagal', e);
+  }
+})();
+
+// ── Navigasi tab ──
+function hkSwitchTab(tab) {
+  if (tab === 'checklist' && hkRole === 'supervisor') tab = 'supervisor'; // supervisor tidak punya akses checklist
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  const target = document.getElementById('tab-' + tab);
+  if (target) target.classList.add('active');
+  document.querySelectorAll('.bottom-tab').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+  window.scrollTo(0, 0);
+  if (tab === 'riwayat' || tab === 'supervisor' || tab === 'ringkasan') hkRefreshBundle();
+  if (tab === 'supervisor') hkRefreshKinerja();
+}
+
+// ── Sumber data unit (Rusun/Tower/Lantai/Unit) dari backend ──
+function hkAllUnits() { return (hkBundle && hkBundle.units) || []; }
+
+// prefix: 'ck' untuk form Checklist, 'mt' untuk form Maintenance — keduanya memakai
+// sumber data unit yang sama (hkAllUnits, sudah berisi SEMUA tower/lantai/unit).
+function hkPopulateRusun(prefix) {
+  prefix = prefix || 'ck';
+  const sel = document.getElementById('hk-' + prefix + '-rusun');
+  if (!sel) return;
+  const rusuns = [...new Set(hkAllUnits().map(u => u.rusun))].filter(Boolean).sort();
+  sel.innerHTML = '<option value="">Pilih Rusun</option>' + rusuns.map(r => `<option value="${r}">${r}</option>`).join('');
+  hkPopulateTower(prefix);
+}
+function hkPopulateTower(prefix) {
+  prefix = prefix || 'ck';
+  const rusun = document.getElementById('hk-' + prefix + '-rusun').value;
+  const sel = document.getElementById('hk-' + prefix + '-tower');
+  const towers = [...new Set(hkAllUnits().filter(u => !rusun || u.rusun === rusun).map(u => u.tower))].sort((a,b) => a - b);
+  sel.innerHTML = '<option value="">Pilih Tower</option>' + towers.map(t => `<option value="${t}">Tower ${t}</option>`).join('');
+  hkPopulateLantai(prefix);
+}
+function hkPopulateLantai(prefix) {
+  prefix = prefix || 'ck';
+  const rusun = document.getElementById('hk-' + prefix + '-rusun').value;
+  const tower = document.getElementById('hk-' + prefix + '-tower').value;
+  const sel = document.getElementById('hk-' + prefix + '-lantai');
+  const units = hkAllUnits().filter(u => (!rusun || u.rusun === rusun) && (!tower || String(u.tower) === String(tower)));
+  const lantais = [...new Set(units.map(u => Math.floor(u.unit / 100)))].sort((a,b) => a - b);
+  sel.innerHTML = '<option value="">Pilih Lantai</option>' + lantais.map(l => `<option value="${l}">Lantai ${l}</option>`).join('');
+  hkPopulateUnit(prefix);
+}
+function hkPopulateUnit(prefix) {
+  prefix = prefix || 'ck';
+  const rusun = document.getElementById('hk-' + prefix + '-rusun').value;
+  const tower = document.getElementById('hk-' + prefix + '-tower').value;
+  const lantai = document.getElementById('hk-' + prefix + '-lantai').value;
+  const sel = document.getElementById('hk-' + prefix + '-unit');
+  const all = hkAllUnits().filter(u =>
+    (!rusun || u.rusun === rusun) &&
+    (!tower || String(u.tower) === String(tower)) &&
+    (!lantai || String(Math.floor(u.unit / 100)) === String(lantai))
+  );
+  const units = [...new Set(all.map(u => u.unit))].sort((a,b) => a - b);
+  sel.innerHTML = '<option value="">Pilih Unit</option>' + units.map(u => {
+    const rec = all.find(x => x.unit === u);
+    return `<option value="${u}">${u}${rec && rec.status ? ' — ' + rec.status : ''}</option>`;
+  }).join('');
+}
+
+// ── Render form checklist ──
+function renderHKChecklistForm() {
+  hkRenderCategories('hk-checklist-container', HK_CATEGORIES, 'unit');
+  hkRenderCategories('hk-checklist-luar-container', HK_CATEGORIES_LUAR, 'luar');
+  hkToggleMode();
+  hkBindFoto('hk-ck-foto-before-input', 'hk-ck-foto-before', 'housekeeping');
+  hkBindFoto('hk-ck-foto-after-input', 'hk-ck-foto-after', 'housekeeping');
+  hkBindFoto('hk-mt-foto-input', 'hk-mt-foto', 'maintenance');
+}
+function hkRenderCategories(containerId, categories, section) {
+  const c = document.getElementById(containerId);
+  if (!c) return;
+  c.innerHTML = Object.keys(categories).map(cat => `
+    <div class="border border-slate-200 dark:border-slate-700 rounded-lg p-3 bg-slate-50 dark:bg-slate-800/60">
+      <p class="font-semibold text-slate-700 dark:text-slate-200 text-xs mb-2 flex items-center gap-1.5"><i class="fas fa-tag text-emerald-500"></i>${cat}</p>
+      <div class="space-y-1.5">
+        ${categories[cat].map((item, i) => `
+          <label class="flex items-start gap-2 text-[13px] text-slate-700 dark:text-slate-300">
+            <input type="checkbox" class="hk-ck-item accent-emerald-500 mt-0.5" data-section="${section}" data-cat="${cat}" data-i="${i}" onchange="hkUpdateScore()"> <span>${item}</span>
+          </label>`).join('')}
+      </div>
+    </div>`).join('');
+}
+function hkToggleMode() {
+  const modeUnit = document.getElementById('hk-ck-mode-unit').checked;
+  const modeLuar = document.getElementById('hk-ck-mode-luar').checked;
+  document.getElementById('hk-checklist-container').classList.toggle('hidden', !modeUnit);
+  document.getElementById('hk-checklist-luar-container').classList.toggle('hidden', !modeLuar);
+  const unitWrap = document.getElementById('hk-ck-unit-wrap');
+  if (unitWrap) unitWrap.classList.toggle('hidden', !modeUnit);
+  hkUpdateScore();
+}
+function hkActiveItems() {
+  const modeUnit = document.getElementById('hk-ck-mode-unit').checked;
+  const modeLuar = document.getElementById('hk-ck-mode-luar').checked;
+  let items = [];
+  if (modeUnit) items = items.concat([...document.querySelectorAll('#hk-checklist-container .hk-ck-item')]);
+  if (modeLuar) items = items.concat([...document.querySelectorAll('#hk-checklist-luar-container .hk-ck-item')]);
+  return items;
+}
+function hkUpdateScore() {
+  const items = hkActiveItems();
+  const checked = items.filter(el => el.checked);
+  const score = items.length ? Math.round((checked.length / items.length) * 100) : 0;
+  document.getElementById('hk-ck-score').textContent = score;
+}
+function hkCollectChecklist() {
+  const out = {};
+  hkActiveItems().forEach(el => {
+    const key = (el.dataset.section === 'luar' ? '[Luar Unit] ' : '[Unit] ') + el.dataset.cat;
+    if (!out[key]) out[key] = [];
+    out[key].push({ i: +el.dataset.i, done: el.checked });
+  });
+  return out;
+}
+
+// ── Upload foto (kamera HP / file) ──
+function hkBindFoto(inputId, hiddenId, subFolder) {
+  const inp = document.getElementById(inputId);
+  if (!inp) return;
+  inp.addEventListener('change', function (e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { hkToast('Foto terlalu besar (maks 5MB).'); this.value = ''; return; }
+    const isBefore = hiddenId === 'hk-ck-foto-before', isAfter = hiddenId === 'hk-ck-foto-after', isMt = hiddenId === 'hk-mt-foto';
+    const labelEl = document.getElementById(isBefore ? 'hk-ck-foto-before-label' : isAfter ? 'hk-ck-foto-after-label' : 'hk-mt-foto-label');
+    const previewEl = document.getElementById(isBefore ? 'hk-ck-foto-before-preview' : isAfter ? 'hk-ck-foto-after-preview' : 'hk-mt-foto-preview');
+    const wrapEl = document.getElementById(isBefore ? 'hk-ck-foto-before-wrap' : isAfter ? 'hk-ck-foto-after-wrap' : 'hk-mt-foto-wrap');
+    if (labelEl) labelEl.innerText = 'Mengunggah...';
+    const reader = new FileReader();
+    reader.onload = function (evt) {
+      const base64 = evt.target.result.split(',')[1];
+      gasRun('uploadToDrive', base64, file.type || 'image/jpeg', file.name, subFolder).then(res => {
+        if (res && res.success && res.url) {
+          document.getElementById(hiddenId).value = res.url;
+          if (previewEl) { previewEl.src = res.thumbnailUrl || evt.target.result; previewEl.classList.remove('hidden'); }
+          if (wrapEl) wrapEl.classList.add('hidden');
+          hkToast('Foto berhasil diunggah.');
+        } else {
+          document.getElementById(hiddenId).value = evt.target.result;
+          if (labelEl) labelEl.innerText = 'Gagal upload (lokal)';
+          hkToast('Upload ke Drive gagal, foto disimpan lokal sementara.');
+        }
+      }).catch(() => {
+        document.getElementById(hiddenId).value = evt.target.result;
+        if (labelEl) labelEl.innerText = 'Gagal upload (lokal)';
+      });
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ── Submit Checklist ──
+function hkSubmitChecklist() {
+  const rusun = document.getElementById('hk-ck-rusun').value.trim();
+  const tower = document.getElementById('hk-ck-tower').value.trim();
+  const lantai = document.getElementById('hk-ck-lantai').value.trim();
+  const unit = document.getElementById('hk-ck-unit').value.trim();
+  const modeUnit = document.getElementById('hk-ck-mode-unit').checked;
+  const modeLuar = document.getElementById('hk-ck-mode-luar').checked;
+  if (!modeUnit && !modeLuar) { hkToast('Pilih minimal satu jenis checklist.'); return; }
+  if (!rusun) { hkToast('Rusun wajib dipilih.'); return; }
+  if (!tower || !lantai) { hkToast('Tower dan Lantai wajib diisi.'); return; }
+  if (modeUnit && !unit) { hkToast('No Unit wajib diisi untuk Checklist Unit.'); return; }
+
+  const items = hkActiveItems();
+  const checked = items.filter(el => el.checked);
+  const score = items.length ? Math.round((checked.length / items.length) * 100) : 0;
+  const cakupan = [modeUnit ? 'Unit' : null, modeLuar ? 'Luar Unit' : null].filter(Boolean).join(' & ');
+
+  const payload = {
+    rusun, tower, lantai, unit, petugas: hkNama, score,
+    checklist: JSON.stringify(hkCollectChecklist()),
+    fotoBefore: document.getElementById('hk-ck-foto-before').value.trim(),
+    fotoAfter: document.getElementById('hk-ck-foto-after').value.trim(),
+    catatan: document.getElementById('hk-ck-catatan').value.trim() + ` [Cakupan: ${cakupan}]`
+  };
+
+  hkShowLoading('Mengirim checklist...');
+  gasRun('saveHousekeeping', payload).then(r => {
+    hkHideLoading();
+    hkToast((r && r.message) || 'Checklist tersimpan.');
+    hkResetChecklistForm();
+    hkSwitchTab('ringkasan');
+    hkRefreshBundle();
+  }).catch(e => { hkHideLoading(); hkToast('Gagal mengirim: ' + e); });
+}
+function hkResetChecklistForm() {
+  document.querySelectorAll('.hk-ck-item').forEach(el => el.checked = false);
+  document.getElementById('hk-ck-catatan').value = '';
+  ['before','after'].forEach(w => {
+    document.getElementById('hk-ck-foto-' + w).value = '';
+    const label = document.getElementById('hk-ck-foto-' + w + '-label'); if (label) label.innerText = 'Ambil / Pilih Foto';
+    const preview = document.getElementById('hk-ck-foto-' + w + '-preview'); if (preview) preview.classList.add('hidden');
+    const wrap = document.getElementById('hk-ck-foto-' + w + '-wrap'); if (wrap) wrap.classList.remove('hidden');
+  });
+  hkUpdateScore();
+}
+
+// ── Submit Maintenance ──
+function hkSubmitMaintenance() {
+  const rusun = document.getElementById('hk-mt-rusun').value.trim();
+  const tower = document.getElementById('hk-mt-tower').value.trim();
+  const lantai = document.getElementById('hk-mt-lantai').value.trim();
+  const unit = document.getElementById('hk-mt-unit').value.trim();
+  const jenis = document.getElementById('hk-mt-jenis').value.trim();
+  if (!rusun || !tower || !unit || !jenis) { hkToast('Rusun, Tower, Unit, dan Jenis kerusakan wajib diisi.'); return; }
+  const payload = {
+    rusun, tower, unit, jenis,
+    prioritas: document.getElementById('hk-mt-prioritas').value,
+    teknisi: hkNama,
+    foto: document.getElementById('hk-mt-foto').value.trim(),
+    catatan: document.getElementById('hk-mt-catatan').value.trim()
+  };
+  hkShowLoading('Mengirim laporan...');
+  gasRun('saveMaintenance', payload).then(r => {
+    hkHideLoading();
+    hkToast((r && r.message) || 'Laporan tersimpan.');
+    document.getElementById('hk-mt-rusun').value = '';
+    hkPopulateTower('mt');
+    document.getElementById('hk-mt-unit').value = '';
+    document.getElementById('hk-mt-jenis').value = '';
+    document.getElementById('hk-mt-catatan').value = '';
+    document.getElementById('hk-mt-foto').value = '';
+    const label = document.getElementById('hk-mt-foto-label'); if (label) label.innerText = 'Ambil / Pilih Foto';
+    const preview = document.getElementById('hk-mt-foto-preview'); if (preview) preview.classList.add('hidden');
+    const wrap = document.getElementById('hk-mt-foto-wrap'); if (wrap) wrap.classList.remove('hidden');
+    hkSwitchTab('ringkasan');
+    hkRefreshBundle();
+  }).catch(e => { hkHideLoading(); hkToast('Gagal mengirim: ' + e); });
+}
+
+// ─── Format tanggal/jam HK & Maintenance (dd MMM yyyy HH:MM WIB/WITA/WIT) ───
+// Backend GAS menyimpan "Tanggal" sbg wall-clock Asia/Jakarta (WIB), tapi Google Sheets kadang
+// otomatis mengubah sel string tsb jadi tipe Date, sehingga saat dibaca balik jadi teks mentah
+// Date.toString(). Fungsi di bawah menormalkan kedua bentuk itu ke satu instant yang benar, lalu
+// menampilkannya dalam zona waktu LOKASI WebApp saat ini dibuka/dijalankan (WIB/WITA/WIT —
+// dideteksi dari offset UTC perangkat), bukan selalu zona waktu tetap.
+const HK_TZ_LIST = [
+  { tz: 'Asia/Jakarta',  label: 'WIB',  offset: 7 },
+  { tz: 'Asia/Makassar', label: 'WITA', offset: 8 },
+  { tz: 'Asia/Jayapura', label: 'WIT',  offset: 9 }
+];
+function hkLocalTZ() {
+  const offsetHour = -new Date().getTimezoneOffset() / 60;
+  let best = HK_TZ_LIST[1], bestDiff = Infinity; // default WITA (basis lokasi IKN, Kaltim)
+  HK_TZ_LIST.forEach(z => { const diff = Math.abs(z.offset - offsetHour); if (diff < bestDiff) { bestDiff = diff; best = z; } });
+  return best;
+}
+function hkParseDate(val) {
+  if (!val) return null;
+  if (val instanceof Date) return isNaN(val.getTime()) ? null : val;
+  const s = String(val).trim();
+  if (!s) return null;
+  const m = s.match(/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2})(?::\d{2})?)?$/);
+  if (m) {
+    const jam = m[2] ? m[2] + ':00' : '00:00:00';
+    const d = new Date(`${m[1]}T${jam}+07:00`);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  const d2 = new Date(s);
+  return isNaN(d2.getTime()) ? null : d2;
+}
+function hkFmtTanggal(val) {
+  const d = hkParseDate(val);
+  if (!d) return val || '-';
+  const zone = hkLocalTZ();
+  const tgl = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', timeZone: zone.tz });
+  const jam = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: zone.tz });
+  return `${tgl} ${jam} ${zone.label}`;
+}
+
+// ── Ambil data terbaru dari backend & render semua tampilan ──
+function hkRefreshBundle() {
+  gasRun('getHousekeepingBundle').then(r => {
+    hkBundle = r || { housekeeping: [], maintenance: [], units: [] };
+    if (!document.getElementById('hk-ck-rusun').options.length || document.getElementById('hk-ck-rusun').options.length <= 1) hkPopulateRusun('ck');
+    if (!document.getElementById('hk-mt-rusun').options.length || document.getElementById('hk-mt-rusun').options.length <= 1) hkPopulateRusun('mt');
+    hkRenderRingkasan();
+    hkRenderRiwayat();
+    hkRenderInspeksi();
+    hkRefreshInspeksi();
+  }).catch(e => {
+    console.error('Gagal memuat data HK', e);
+    hkSetText('hk-dashboard-update', 'gagal memuat data');
+    try { hkToast('Gagal memuat data. Periksa koneksi lalu muat ulang.'); } catch (eT) {}
+  });
+}
+
+function hkRenderRingkasan() {
+  const hk = hkBundle.housekeeping || [], mt = hkBundle.maintenance || [], units = hkBundle.units || [];
+  const now = new Date(); const today = now.toISOString().slice(0,10);
+  hkSetText('hk-stat-hari-ini', hk.filter(h => String(h.Tanggal||'').slice(0,10) === today).length);
+  hkSetText('hk-stat-pending', hk.filter(h => h.Status_Baru === 'Waiting Inspection').length);
+  hkSetText('hk-stat-available', units.filter(u => String(u.status||'').toLowerCase() === 'available').length);
+  hkSetText('hk-stat-mt-open', mt.filter(m => m.Status !== 'Selesai').length);
+  hkRenderHousekeepingDashboard();
+  const mine = hk.filter(h => (h.Petugas || '').toLowerCase() === hkNama.toLowerCase()).slice(0, 5);
+  const wrap = document.getElementById('hk-recent-mine'); if (wrap) wrap.innerHTML = mine.length ? mine.map(h => hkActivityCard(h)).join('') : '';
+}
+
+let hkDashRows=[], hkDashPage={clean:1,not:1};
+// Kunci join unit. Sheet Housekeeping memakai kolom "No_Unit"; master unit memakai
+// "unit". Keduanya harus dinormalkan ke angka agar "101" dan 101 tidak dianggap beda.
+function hkUnitKey(u){
+  const rusun = u.rusun||u.Rusun||'';
+  const tower = u.tower||u.Tower||'';
+  const unit  = u.unit!=null&&u.unit!==''?u.unit:(u.No_Unit!=null&&u.No_Unit!==''?u.No_Unit:(u.Unit!=null&&u.Unit!==''?u.Unit:(u.nomorUnit!=null&&u.nomorUnit!==''?u.nomorUnit:u.Nomor_Unit)));
+  const nUnit = parseInt(String(unit==null?'':unit).replace(/[^0-9]/g,''),10);
+  const nTower= parseInt(String(tower==null?'':tower).replace(/[^0-9]/g,''),10);
+  if(!String(rusun).trim()||isNaN(nTower)||isNaN(nUnit)) return '';
+  return [String(rusun).trim().toUpperCase(),nTower,nUnit].join('|');
+}
+// "Waiting Inspection" = pekerjaan petugas SUDAH selesai, menunggu QC supervisor →
+// masuk kategori "Dalam Proses", bukan "Belum Cleaning".
+// "Ditolak" = QC gagal, wajib dikerjakan ulang → tetap "Belum Cleaning".
+function hkCleanState(h){ const s=String((h&&(h.Status_Baru||h.Status))||'').trim().toLowerCase(); if(['selesai','approved','cleaned','available','ready','lulus'].includes(s)) return 'clean'; if(['cleaning','in progress','proses','waiting inspection','menunggu inspeksi'].includes(s)) return 'progress'; return 'not'; }
+function hkRenderHousekeepingDashboard(){
+  const units=hkBundle.units||[], hk=hkBundle.housekeeping||[];
+  // Ambil catatan TERBARU per unit. Perbandingan tanggal eksplisit — jangan bergantung
+  // pada urutan array (backend mengirim urutan terbaru-dulu, sehingga penimpaan
+  // tanpa syarat justru menyisakan catatan TERTUA).
+  const latest={}; hk.forEach(h=>{const k=hkUnitKey(h); if(!k) return; const prev=latest[k];
+    if(!prev || String(h.Tanggal||'') >= String(prev.Tanggal||'')) latest[k]=h;});
+  hkDashRows=units.filter(u=>String(u.status||'').toLowerCase()!=='occupied').map(u=>{const k=hkUnitKey(u), h=latest[k], st=hkCleanState(h); return {u,h,k,st};});
+  // Tanpa fallback angka tetap: bila data gagal dimuat, dashboard menampilkan 0,
+  // bukan angka bawaan yang terlihat seperti data sebenarnya.
+  const total=hkDashRows.length, clean=hkDashRows.filter(x=>x.st==='clean').length, prog=hkDashRows.filter(x=>x.st==='progress').length, not=hkDashRows.filter(x=>x.st==='not').length;
+  const readyRows=hkDashRows.filter(x=>x.st==='clean'&&String(x.u.status||'').toLowerCase()!=='maintenance');
+  const ready=readyRows.length;
+  const pct=total?Math.round(clean/total*100):0;
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
+  set('hk-kpi-total-empty',total.toLocaleString('id-ID')); set('hk-kpi-empty',total.toLocaleString('id-ID')); set('hk-kpi-available2',ready.toLocaleString('id-ID')); set('hk-kpi-clean2',clean.toLocaleString('id-ID')); set('hk-kpi-notclean',not.toLocaleString('id-ID')); set('hk-kpi-progress',pct+'%'); set('hk-kpi-progress2',pct+'%'); set('hk-kpi-clean',clean.toLocaleString('id-ID')); set('hk-kpi-progress-detail',clean.toLocaleString('id-ID')+' / '+total.toLocaleString('id-ID')+' unit'); set('hk-status-total',total.toLocaleString('id-ID')); set('hk-ready-count',ready.toLocaleString('id-ID')); set('hk-clean-count',clean.toLocaleString('id-ID')); set('hk-action-count',not.toLocaleString('id-ID')); set('hk-urgent',not.toLocaleString('id-ID')); set('hk-inprogress',prog.toLocaleString('id-ID')); set('hk-completed',clean.toLocaleString('id-ID')); set('hk-perf-remaining',not.toLocaleString('id-ID'));
+  const ring=document.getElementById('hk-progress-ring'); if(ring) ring.style.setProperty('--p',pct+'%');
+  set('hk-dashboard-update',nowHK());
+  const seg=(id,n,total,cls,label)=>{const w=total?Math.max(n/total*100,n?1:0):0;return `<div class="hk-stack-seg ${cls}" style="width:${w}%" title="${label}: ${n}">${w>9?n.toLocaleString('id-ID'):''}</div>`};
+  document.getElementById('hk-stacked-bar').innerHTML=seg('',clean,total,'hk-stack-clean','Sudah Cleaning')+seg('',prog,total,'hk-stack-progress','Dalam Proses')+seg('',not,total,'hk-stack-not','Belum Cleaning');
+  document.getElementById('hk-status-legend').innerHTML=[['#059669','Sudah Cleaning',clean],['#f59e0b','Dalam Proses',prog],['#dc2626','Belum Cleaning',not],['#2563eb','Available / Ready',ready]].map(x=>`<div class="hk-legend-item"><span class="hk-dot" style="background:${x[0]}"></span>${x[1]}<br><b>${x[2].toLocaleString('id-ID')}</b></div>`).join('');
+  hkRenderRusunBreakdown(); hkRenderDashboardFilters(); hkRenderDashboardTables(); hkRenderReady(ready); hkRenderPerformance(hk,not);
+}
+function hkRenderRusunBreakdown(){
+ const groups={}; hkDashRows.forEach(x=>{const r=x.u.rusun||x.u.Rusun||'Tanpa Rusun'; (groups[r]??=[]).push(x);});
+ document.getElementById('hk-rusun-breakdown').innerHTML=Object.entries(groups).map(([r,rows])=>{const towers={};rows.forEach(x=>(towers[x.u.tower||x.u.Tower||'Tower']??=[]).push(x));return `<div class="hk-rusun"><div class="hk-rusun-top"><strong>${r}</strong><span>${rows.length} Unit Kosong · ${rows.filter(x=>x.st==='clean').length} Cleaned</span></div>${Object.entries(towers).map(([t,a])=>{const c=a.filter(x=>x.st==='clean').length,n=a.length-c;return `<div class="hk-tower"><span class="hk-tower-label">${t}</span><div class="hk-tower-bar"><span class="hk-tower-clean" style="width:${a.length?c/a.length*100:0}%"></span><span class="hk-tower-not" style="width:${a.length?n/a.length*100:0}%"></span></div><span class="hk-tower-meta">${c}/${a.length} · ${a.length?Math.round(c/a.length*100):0}%</span></div>`}).join('')}</div>`}).join('')||'<p class="text-xs text-slate-400">Belum ada data unit.</p>';
+}
+function hkRenderDashboardFilters(){['hk-action-rusun','hk-clean-rusun'].forEach(id=>{const e=document.getElementById(id); if(!e)return; const cur=e.value; const rs=[...new Set(hkDashRows.map(x=>x.u.rusun||x.u.Rusun).filter(Boolean))].sort(); e.innerHTML='<option value="">Semua Rusun</option>'+rs.map(r=>`<option>${r}</option>`).join('');e.value=cur;});}
+function hkRenderDashboardTables(){
+ const actionSearch=(document.getElementById('hk-action-search')?.value||'').toLowerCase(), actionR=document.getElementById('hk-action-rusun')?.value||'', priority=document.getElementById('hk-action-status')?.value||'';
+ const cleanSearch=(document.getElementById('hk-clean-search')?.value||'').toLowerCase(), cleanR=document.getElementById('hk-clean-rusun')?.value||'';
+ const notRows=hkDashRows.filter(x=>x.st==='not').filter(x=>!actionR||(x.u.rusun||x.u.Rusun)===actionR).filter(x=>!priority||priority==='HIGH').filter(x=>{const s=`${x.u.rusun||x.u.Rusun} ${x.u.tower||x.u.Tower} ${x.u.unit||x.u.Unit||x.u.Nomor_Unit}`.toLowerCase();return s.includes(actionSearch)});
+ const cleanRows=hkDashRows.filter(x=>x.st==='clean').filter(x=>!cleanR||(x.u.rusun||x.u.Rusun)===cleanR).filter(x=>{const s=`${x.u.rusun||x.u.Rusun} ${x.u.tower||x.u.Tower} ${x.u.unit||x.u.Unit||x.u.Nomor_Unit}`.toLowerCase();return s.includes(cleanSearch)});
+ hkRenderPage(notRows,'hk-notclean-list','hk-notclean-pages','not'); hkRenderPage(cleanRows,'hk-clean-list','hk-clean-pages','clean');
+}
+function hkRenderPage(rows,listId,pageId,type){const per=7, page=hkDashPage[type]||1, pages=Math.max(1,Math.ceil(rows.length/per)), p=Math.min(page,pages); hkDashPage[type]=p; const slice=rows.slice((p-1)*per,p*per); const el=document.getElementById(listId); el.innerHTML=slice.map(x=>{const u=x.u,r=u.rusun||u.Rusun||'-',t=u.tower||u.Tower||'-',unit=u.unit||u.Unit||u.Nomor_Unit||'-'; return type==='not'?`<div class="hk-unit-row"><span class="hk-priority hk-high">HIGH</span><span><b>${r}</b><br><small>${t}</small></span><strong>${unit}</strong><span class="hk-priority hk-high">Belum</span></div>`:`<div class="hk-unit-row"><span class="hk-priority hk-status-clean">CLEAN</span><span><b>${r}</b><br><small>${t}</small></span><strong>${unit}</strong><span class="hk-priority hk-status-clean">READY</span></div>`}).join('')||'<p class="text-xs text-slate-400 text-center py-5">Tidak ada data.</p>'; document.getElementById(pageId).innerHTML=pages>1?Array.from({length:pages},(_,i)=>`<button onclick="hkDashPage['${type}']=${i+1};hkRenderDashboardTables()" ${i+1===p?'style="font-weight:900;background:#ecfdf5;color:#047857"':''}>${i+1}</button>`).join(''):'';}
+function hkRenderReady(ready){const g={}; hkDashRows.filter(x=>x.st==='clean'&&String(x.u.status||'').toLowerCase()!=='maintenance').forEach(x=>{const r=x.u.rusun||x.u.Rusun||'Lainnya';g[r]=(g[r]||0)+1});document.getElementById('hk-ready-breakdown').innerHTML=Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<div class="hk-ready-rusun"><span>${r}</span><b>${n.toLocaleString('id-ID')}</b></div>`).join('')||'<p class="text-xs text-slate-400">Belum ada unit ready.</p>';}
+function hkRenderPerformance(hk,remaining){const d=new Date(),day=d.getDay(),start=new Date(d);start.setDate(d.getDate()-(day||7)+1);const vals=[];for(let i=0;i<7;i++){const x=new Date(start);x.setDate(start.getDate()+i);const key=x.toISOString().slice(0,10);vals.push(hk.filter(h=>String(h.Tanggal||'').slice(0,10)===key).length)}const today=vals[6]||0,week=vals.reduce((a,b)=>a+b,0),target=100;document.getElementById('hk-perf-today').textContent=today;document.getElementById('hk-perf-week').textContent=week;document.getElementById('hk-perf-achievement').textContent=Math.min(100,Math.round(today/target*100))+'%';document.getElementById('hk-clean-trend').innerHTML=vals.map(v=>`<i style="height:${Math.max(5,Math.min(100,v/Math.max(1,...vals)*100))}%" title="${v}"></i>`).join('');}
+function nowHK(){return new Date().toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+function hkDashboardFocus(){document.getElementById('hk-rusun-breakdown')?.scrollIntoView({behavior:'smooth',block:'start'});}
+
+function hkStatusBadge(status) {
+  const map = {
+    'Waiting Inspection': 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+    'Available': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+    'Selesai': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+    'Maintenance': 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300',
+    'Ditolak': 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300',
+    'Cleaning': 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'
+  };
+  return map[status] || 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
+}
+function hkStatusLabel(status) {
+  const map = {
+    'Waiting Inspection': 'Menunggu Persetujuan Supervisor',
+    'Selesai': 'Selesai (Disetujui)',
+    'Ditolak': 'Ditolak - Perlu Dikerjakan Ulang',
+    'Available': 'Tersedia',
+    'Maintenance': 'Maintenance',
+    'Cleaning': 'Sedang Dibersihkan'
+  };
+  return map[status] || (status || '-');
+}
+function hkActivityCard(h) {
+  return `<div class="bg-white dark:bg-slate-900 rounded-lg p-3 shadow-sm border border-slate-100 dark:border-slate-800 flex items-center justify-between">
+    <div>
+      <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">T${h.Tower || '-'} / ${h.No_Unit || '-'}</p>
+      <p class="text-[11px] text-slate-400">${hkFmtTanggal(h.Tanggal)} · Nilai ${h.Nilai_Kebersihan || 0}</p>
+    </div>
+    <span class="text-[10px] font-bold px-2 py-1 rounded-full ${hkStatusBadge(h.Status_Baru)}">${hkStatusLabel(h.Status_Baru)}</span>
+  </div>`;
+}
+
+function hkRenderRiwayat() {
+  const hk = (hkBundle.housekeeping || []).filter(h => (h.Petugas || '').toLowerCase() === hkNama.toLowerCase());
+  const mt = (hkBundle.maintenance || []).filter(m => (m.Teknisi || '').toLowerCase() === hkNama.toLowerCase());
+  const combined = [
+    ...hk.map(h => ({ tgl: h.Tanggal, tipe: 'Checklist', label: `T${h.Tower || '-'}/${h.No_Unit || '-'}`, status: h.Status_Baru, extra: 'Nilai ' + (h.Nilai_Kebersihan || 0), tower: h.Tower, unit: h.No_Unit, ditolak: h.Status_Baru === 'Ditolak' })),
+    ...mt.map(m => ({ tgl: m.Tanggal, tipe: 'Maintenance', label: `T${m.Tower || '-'}/${m.Unit || '-'}`, status: m.Status, extra: m.Jenis || '' }))
+  ].sort((a, b) => String(b.tgl).localeCompare(String(a.tgl)));
+
+  const wrap = document.getElementById('hk-riwayat-list');
+  if (!combined.length) { wrap.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Belum ada riwayat.</p>'; return; }
+  wrap.innerHTML = combined.map(c => `
+    <div class="bg-white dark:bg-slate-900 rounded-lg p-3 shadow-sm border border-slate-100 dark:border-slate-800">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">${c.tipe} · ${c.label}</p>
+          <p class="text-[11px] text-slate-400">${hkFmtTanggal(c.tgl)} · ${c.extra}</p>
+        </div>
+        <span class="text-[10px] font-bold px-2 py-1 rounded-full ${hkStatusBadge(c.status)}">${hkStatusLabel(c.status)}</span>
+      </div>
+      ${c.ditolak ? `<button onclick="hkRedoChecklist('${c.tower || ''}','${c.unit || ''}')" class="w-full mt-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold py-2 rounded-lg"><i class="fas fa-rotate-right mr-1"></i>Kerjakan Ulang</button>` : ''}
+    </div>`).join('');
+}
+
+// Shortcut petugas: dari item yang Ditolak, langsung buka form checklist dengan Tower/Unit terisi.
+function hkRedoChecklist(tower, unit) {
+  hkSwitchTab('checklist');
+  const trySet = () => {
+    const selT = document.getElementById('hk-ck-tower');
+    if (tower && [...selT.options].some(o => o.value === String(tower))) {
+      selT.value = String(tower); hkPopulateLantai();
+    }
+    const selU = document.getElementById('hk-ck-unit');
+    if (unit) {
+      setTimeout(() => { if ([...selU.options].some(o => o.value === String(unit))) selU.value = String(unit); }, 150);
+    }
+  };
+  setTimeout(trySet, 50);
+  hkToast('Silakan lengkapi kembali checklist untuk unit ini.');
+}
+
+// Supervisor hanya melihat RINGKASAN pekerjaan (bukan detail checklist):
+// nama petugas, unit/area, tanggal & waktu, foto sebelum/sesudah, dan status.
+// Tindakan hanya dua: Terima (wajib isi nilai) atau Tolak (wajib isi alasan).
+let hkPendingInspeksi = {}; // cache by ID untuk dipakai modal
+// Antrean inspeksi diambil terpisah dari bundel utama melalui getInspeksiHKPending(),
+// karena hanya baris inilah yang butuh kolom foto (thumbnail sebelum/sesudah).
+// Bundel utama tidak lagi membawa kolom foto agar pemuatan dashboard tetap ringan.
+let hkInspeksiPending = null;   // null = belum pernah dimuat
+function hkRefreshInspeksi() {
+  if (hkRole !== 'supervisor') return;
+  gasRun('getInspeksiHKPending').then(rows => {
+    hkInspeksiPending = Array.isArray(rows) ? rows : [];
+    hkRenderInspeksi();
+  }).catch(e => {
+    console.error('Gagal memuat antrean inspeksi', e);
+    // Cadangan: pakai baris dari bundel (tanpa thumbnail foto) agar panel tetap berfungsi.
+    hkInspeksiPending = (hkBundle.housekeeping || []).filter(h => h.Status_Baru === 'Waiting Inspection');
+    hkRenderInspeksi();
+  });
+}
+
+function hkRenderInspeksi() {
+  if (hkRole !== 'supervisor') return;
+  const pending = hkInspeksiPending !== null
+    ? hkInspeksiPending
+    : (hkBundle.housekeeping || []).filter(h => h.Status_Baru === 'Waiting Inspection');
+  hkPendingInspeksi = {};
+  pending.forEach(h => hkPendingInspeksi[h.ID] = h);
+  const wrap = document.getElementById('hk-inspeksi-list');
+  if (!pending.length) { wrap.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Tidak ada yang menunggu persetujuan.</p>'; return; }
+  wrap.innerHTML = pending.map(h => `
+    <div class="bg-white dark:bg-slate-900 rounded-lg p-3 shadow-sm border border-slate-100 dark:border-slate-800">
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">T${h.Tower || '-'} / ${h.No_Unit || '-'}</p>
+          <p class="text-[11px] text-slate-400"><i class="fas fa-user mr-1"></i>${h.Petugas || '-'} · ${hkFmtTanggal(h.Tanggal)}${h.Selesai ? ' · Checklist selesai ' + h.Selesai : ''}</p>
+        </div>
+        <span class="text-[10px] font-bold px-2 py-1 rounded-full ${hkStatusBadge(h.Status_Baru)}">${hkStatusLabel(h.Status_Baru)}</span>
+      </div>
+      ${(h.Foto_Sebelum || h.Foto_Sesudah) ? `<div class="grid grid-cols-2 gap-2 mb-2">
+        ${h.Foto_Sebelum ? `<a href="${h.Foto_Sebelum}" target="_blank" class="block"><img src="${h.Foto_Sebelum}" class="w-full h-20 object-cover rounded-lg border border-slate-100 dark:border-slate-700" onerror="this.parentElement.remove()"><span class="text-[9px] text-slate-400">Sebelum</span></a>` : '<div></div>'}
+        ${h.Foto_Sesudah ? `<a href="${h.Foto_Sesudah}" target="_blank" class="block"><img src="${h.Foto_Sesudah}" class="w-full h-20 object-cover rounded-lg border border-slate-100 dark:border-slate-700" onerror="this.parentElement.remove()"><span class="text-[9px] text-slate-400">Sesudah</span></a>` : '<div></div>'}
+      </div>` : ''}
+      ${h.Catatan ? `<p class="text-[11px] text-slate-500 mb-2"><i class="fas fa-note-sticky mr-1"></i>${h.Catatan}</p>` : ''}
+      <div class="flex gap-2 mt-1">
+        <button onclick="hkOpenApproveModal('${h.ID}')" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold py-2 rounded-lg"><i class="fas fa-check mr-1"></i>Terima</button>
+        <button onclick="hkOpenRejectModal('${h.ID}')" class="flex-1 bg-red-500 hover:bg-red-600 text-white text-xs font-semibold py-2 rounded-lg"><i class="fas fa-xmark mr-1"></i>Tolak</button>
+      </div>
+    </div>`).join('');
+}
+
+function hkCloseInspeksiModals() {
+  document.getElementById('hk-approve-modal').classList.add('hidden');
+  document.getElementById('hk-reject-modal').classList.add('hidden');
+}
+function hkOpenApproveModal(id) {
+  const h = hkPendingInspeksi[id]; if (!h) return;
+  document.getElementById('hk-appr-modal-info').innerText = `T${h.Tower || '-'} / ${h.No_Unit || '-'} · Petugas: ${h.Petugas || '-'}`;
+  hkBuildNilaiInput(h);
+  document.getElementById('hk-appr-modal-catatan').value = '';
+  document.getElementById('hk-approve-modal').classList.remove('hidden');
+  document.getElementById('hk-approve-modal').dataset.id = id;
+}
+// Hitung total item checklist & jumlah yang dicentang petugas dari Checklist_JSON record HK.
+function hkChecklistTotal(h) {
+  if (!h || !h.Checklist_JSON) return { total: 0, checked: 0 };
+  try {
+    const obj = JSON.parse(h.Checklist_JSON);
+    let total = 0, checked = 0;
+    Object.keys(obj).forEach(cat => (obj[cat] || []).forEach(it => { total++; if (it.done) checked++; }));
+    return { total, checked };
+  } catch (e) { return { total: 0, checked: 0 }; }
+}
+// Bangun input "Nilai Hasil Pekerjaan" pada modal Terima:
+// - Jika data checklist tercatat (total > 0): tampilkan sebagai PILIHAN jumlah item checklist yang
+//   diterima (0..total). Nilai dihitung otomatis = round((diterima/total)*100), mis. 10 dari 47
+//   checklist diterima → (10/47)*100 = 21,27 → dibulatkan 21.
+// - Jika data checklist rinci tidak tersedia (record lama, total = 0): fallback ke input angka
+//   manual 0-100 seperti sebelumnya.
+function hkBuildNilaiInput(h) {
+  const wrap = document.getElementById('hk-appr-modal-nilai-wrap');
+  const hint = document.getElementById('hk-appr-modal-nilai-hint');
+  if (!wrap) return;
+  const { total, checked } = hkChecklistTotal(h);
+  if (total > 0) {
+    let opts = '';
+    for (let n = 0; n <= total; n++) {
+      const skor = Math.round((n / total) * 100);
+      opts += `<option value="${n}" data-skor="${skor}"${n === checked ? ' selected' : ''}>${n} dari ${total} checklist (Nilai ${skor})</option>`;
+    }
+    wrap.innerHTML = `
+      <label class="text-xs font-semibold text-slate-500">Jumlah Checklist Diterima</label>
+      <select id="hk-appr-modal-jumlah" onchange="hkSyncSkorFromJumlah()" class="w-full mt-1 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2.5 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm">${opts}</select>
+      <input type="hidden" id="hk-appr-modal-skor">`;
+    if (hint) hint.textContent = 'Nilai dihitung otomatis: (jumlah checklist diterima ÷ total checklist) × 100, dibulatkan — tersimpan sebagai evaluasi kinerja petugas.';
+    hkSyncSkorFromJumlah();
+  } else {
+    wrap.innerHTML = `
+      <label class="text-xs font-semibold text-slate-500">Nilai Hasil Pekerjaan (0-100)</label>
+      <input id="hk-appr-modal-skor" type="number" min="0" max="100" placeholder="mis. 90" class="w-full mt-1 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2.5 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm">`;
+    if (hint) hint.textContent = 'Data rincian checklist tidak tersedia — isi nilai secara manual. Nilai ini akan tersimpan otomatis sebagai evaluasi kinerja petugas.';
+  }
+}
+function hkSyncSkorFromJumlah() {
+  const sel = document.getElementById('hk-appr-modal-jumlah');
+  const hidden = document.getElementById('hk-appr-modal-skor');
+  if (!sel || !hidden) return;
+  const opt = sel.options[sel.selectedIndex];
+  hidden.value = opt ? opt.getAttribute('data-skor') : '';
+}
+function hkOpenRejectModal(id) {
+  const h = hkPendingInspeksi[id]; if (!h) return;
+  document.getElementById('hk-rej-modal-info').innerText = `T${h.Tower || '-'} / ${h.No_Unit || '-'} · Petugas: ${h.Petugas || '-'}`;
+  document.getElementById('hk-rej-modal-catatan').value = '';
+  document.getElementById('hk-reject-modal').classList.remove('hidden');
+  document.getElementById('hk-reject-modal').dataset.id = id;
+}
+function hkSubmitApprove() {
+  const id = document.getElementById('hk-approve-modal').dataset.id;
+  const skor = document.getElementById('hk-appr-modal-skor').value.trim();
+  const catatan = document.getElementById('hk-appr-modal-catatan').value.trim();
+  if (skor === '' || isNaN(+skor) || +skor < 0 || +skor > 100) { hkToast('Nilai wajib diisi, angka 0-100.'); return; }
+  hkShowLoading('Menyimpan persetujuan...');
+  gasRun('submitInspeksiHK', id, 'approve', { skor: +skor, catatan, supervisor: hkNama }).then(r => {
+    hkHideLoading();
+    hkToast((r && r.message) || 'Tersimpan.');
+    if (r && r.success) { hkCloseInspeksiModals(); hkInspeksiPending = null; hkRefreshBundle(); }
+  }).catch(e => { hkHideLoading(); hkToast('Gagal: ' + e); });
+}
+function hkSubmitReject() {
+  const id = document.getElementById('hk-reject-modal').dataset.id;
+  const catatan = document.getElementById('hk-rej-modal-catatan').value.trim();
+  if (!catatan) { hkToast('Alasan penolakan wajib diisi.'); return; }
+  hkShowLoading('Menyimpan penolakan...');
+  gasRun('submitInspeksiHK', id, 'reject', { catatan, supervisor: hkNama }).then(r => {
+    hkHideLoading();
+    hkToast((r && r.message) || 'Tersimpan.');
+    if (r && r.success) { hkCloseInspeksiModals(); hkInspeksiPending = null; hkRefreshBundle(); }
+  }).catch(e => { hkHideLoading(); hkToast('Gagal: ' + e); });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SUB-TAB SUPERVISOR: Inspeksi Unit  ⇄  Kinerja HK
+// ═══════════════════════════════════════════════════════════════
+function hkSwitchSupSub(sub) {
+  document.querySelectorAll('.hk-sup-sub').forEach(el => el.classList.add('hidden'));
+  document.getElementById('hk-sub-' + sub).classList.remove('hidden');
+  ['inspeksi', 'kinerja'].forEach(s => {
+    const btn = document.getElementById('hk-subtab-btn-' + s);
+    if (s === sub) btn.className = 'py-2 rounded-lg text-xs font-semibold bg-emerald-500 text-white';
+    else btn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-300';
+  });
+  if (sub === 'kinerja') hkRefreshKinerja();
+}
+
+// ── Kinerja HK: pilihan periode (6 bulan terakhir) ──
+function hkPopulatePeriodeOptions() {
+  const sel = document.getElementById('hk-kj-periode');
+  if (!sel || sel.options.length) return;
+  const now = new Date();
+  const opts = [];
+  for (let i = 0; i < 6; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const val = d.toISOString().slice(0, 7);
+    const label = d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+    opts.push(`<option value="${val}">${label}</option>`);
+  }
+  opts.push('<option value="">Semua Periode</option>');
+  sel.innerHTML = opts.join('');
+}
+
+let hkKinerjaAuto = [];
+function hkRefreshKinerja() {
+  if (hkRole !== 'supervisor') return;
+  hkPopulatePeriodeOptions();
+  const periode = document.getElementById('hk-kj-periode').value;
+  gasRun('getKinerjaBundle', periode).then(r => {
+    hkKinerjaAuto = (r && r.auto) || [];
+    hkRenderKinerja(hkKinerjaAuto, (r && r.manual) || [], (r && r.periode) || periode);
+  }).catch(e => { document.getElementById('hk-kinerja-list').innerHTML = '<p class="text-xs text-red-400 text-center py-6">Gagal memuat data: ' + e + '</p>'; });
+}
+
+function hkRenderKinerja(auto, manual, periode) {
+  const wrap = document.getElementById('hk-kinerja-list');
+  if (!auto.length) { wrap.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Belum ada data checklist pada periode ini.</p>'; return; }
+
+  // Ambil penilaian manual TERBARU per petugas untuk periode yang sedang dipilih
+  const manualLatest = {};
+  manual.forEach(m => {
+    if (periode && m.Periode !== periode) return;
+    const key = m.Petugas;
+    if (!manualLatest[key] || String(m.Tanggal) >= String(manualLatest[key].Tanggal)) manualLatest[key] = m;
+  });
+
+  wrap.innerHTML = auto.map((a, idx) => {
+    const me = manualLatest[a.petugas];
+    return `
+    <div class="bg-white dark:bg-slate-900 rounded-lg p-3.5 shadow-sm border border-slate-100 dark:border-slate-800">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-[10px] font-bold text-slate-500">${idx + 1}</span>
+          <div>
+            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">${a.petugas}</p>
+            <p class="text-[11px] text-slate-400">${a.jumlahChecklist} checklist · Rata-rata nilai ${a.rataNilai}</p>
+          </div>
+        </div>
+        <div class="text-right">
+          <p class="text-xl font-bold text-emerald-500">${a.skorOtomatis}</p>
+          <p class="text-[9px] text-slate-400 uppercase tracking-wide">Skor Otomatis</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-1.5 text-[10px] font-semibold mb-2">
+        <span class="px-2 py-0.5 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-300 rounded-full">Lulus ${a.lulus}</span>
+        <span class="px-2 py-0.5 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-300 rounded-full">Gagal ${a.gagal}</span>
+        <span class="px-2 py-0.5 bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-300 rounded-full">Pending ${a.pending}</span>
+        <span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 rounded-full">Tingkat Lulus ${a.tingkatLulus}%</span>
+      </div>
+      ${me ? `<div class="text-xs bg-slate-50 dark:bg-slate-800/60 rounded-lg p-2 mb-2">
+        <p class="font-semibold text-slate-600 dark:text-slate-300">Penilaian Supervisor: <span class="text-emerald-600">${me.Skor_Supervisor}</span>/100</p>
+        ${me.Catatan ? `<p class="text-slate-500 dark:text-slate-400 mt-0.5">${me.Catatan}</p>` : ''}
+      </div>` : ''}
+      <button onclick="hkOpenKinerjaModal('${a.petugas.replace(/'/g, "\\'")}')" class="w-full bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold py-2 rounded-lg"><i class="fas fa-star mr-1"></i>${me ? 'Perbarui Penilaian' : 'Beri Penilaian'}</button>
+    </div>`;
+  }).join('');
+}
+
+function hkOpenKinerjaModal(nama) {
+  document.getElementById('hk-kj-modal-nama').innerText = nama;
+  document.getElementById('hk-kj-modal-skor').value = '';
+  document.getElementById('hk-kj-modal-catatan').value = '';
+  document.getElementById('hk-kj-modal').classList.remove('hidden');
+  document.getElementById('hk-kj-modal').dataset.petugas = nama;
+}
+function hkCloseKinerjaModal() { document.getElementById('hk-kj-modal').classList.add('hidden'); }
+function hkSubmitKinerja() {
+  const modal = document.getElementById('hk-kj-modal');
+  const petugas = modal.dataset.petugas;
+  const skor = document.getElementById('hk-kj-modal-skor').value.trim();
+  const catatan = document.getElementById('hk-kj-modal-catatan').value.trim();
+  if (skor === '' || isNaN(+skor) || +skor < 0 || +skor > 100) { hkToast('Skor harus berupa angka 0-100.'); return; }
+  const periode = document.getElementById('hk-kj-periode').value || new Date().toISOString().slice(0, 7);
+  hkShowLoading('Menyimpan penilaian...');
+  gasRun('saveKinerjaHK', { petugas, skor: +skor, catatan, periode, dinilaiOleh: hkNama }).then(r => {
+    hkHideLoading();
+    hkToast((r && r.message) || 'Penilaian tersimpan.');
+    hkCloseKinerjaModal();
+    hkRefreshKinerja();
+  }).catch(e => { hkHideLoading(); hkToast('Gagal menyimpan: ' + e); });
+}
+</script>
+</body>
+</html>
