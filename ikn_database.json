@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "nama_kawasan": "Ibu Kota Nusantara (IKN)",
+    "provinsi": "Kalimantan Timur",
+    "diresmikan": "Belum ada upacara peresmian formal sebagai ibu kota baru. Pemindahan status ibu kota negara diatur lewat UU No. 3 Tahun 2022 tentang IKN. Presiden Joko Widodo pertama kali berkantor di IKN pada Juli 2024 dan upacara HUT RI ke-79 (17 Agustus 2024) digelar di IKN sebagai simbol mulainya operasional.",
+    "transportasi": [
+      "Pesawat: turun di Bandara SAMS Sepinggan Balikpapan, lalu lanjut darat ± 1.5-2 jam ke IKN.",
+      "Pesawat: turun di Bandara APT Pranoto Samarinda, lalu lanjut darat ± 2-2.5 jam ke IKN.",
+      "Darat: tol Balikpapan-Samarinda lalu keluar di simpang menuju IKN.",
+      "Bandara VVIP IKN: digunakan untuk penerbangan terbatas/tamu negara, belum melayani penerbangan komersial umum.",
+      "Transportasi dalam kawasan: shuttle bus listrik dan kendaraan otonom (autonomous vehicle) untuk area KIPP."
+    ],
+    "catatan_update": "Data infrastruktur IKN terus berkembang cepat. Untuk info jam operasional & status terbaru, selalu cross-check dengan sumber resmi Otorita IKN (ikn.go.id)."
+  },
+  "lokasi": [
+    {
+      "id": "kipp-001",
+      "nama": "Istana Garuda IKN",
+      "kategori": "pemerintahan",
+      "lat": -0.9925,
+      "lng": 116.7245,
+      "deskripsi": "Istana Kepresidenan dengan desain ikonik burung Garuda, berada di Kawasan Inti Pusat Pemerintahan (KIPP). Merupakan kantor dan kediaman resmi Presiden RI di IKN.",
+      "jam_buka": "Area terbatas, kunjungan publik hanya pada acara/tur resmi tertentu",
+      "alias": ["istana garuda", "istana presiden", "istana negara ikn"]
+    },
+    {
+      "id": "kipp-002",
+      "nama": "Kawasan Inti Pusat Pemerintahan (KIPP)",
+      "kategori": "pemerintahan",
+      "lat": -0.9892,
+      "lng": 116.7283,
+      "deskripsi": "Zona inti IKN yang mencakup kompleks istana, kantor kementerian koordinator, dan gedung legislatif/yudikatif. Pusat dari seluruh kegiatan pemerintahan baru.",
+      "jam_buka": "Senin-Jumat 08.00-16.00 (area perkantoran)",
+      "alias": ["kipp", "pusat pemerintahan", "kawasan inti"]
+    },
+    {
+      "id": "kipp-003",
+      "nama": "Plaza Seremoni IKN",
+      "kategori": "wisata",
+      "lat": -0.9919,
+      "lng": 116.7268,
+      "deskripsi": "Plaza terbuka yang digunakan untuk upacara kenegaraan, termasuk upacara HUT RI. Lokasi favorit wisatawan untuk berfoto dengan latar Istana Garuda.",
+      "jam_buka": "06.00-18.00 WITA",
+      "alias": ["plaza seremoni", "lapangan upacara"]
+    },
+    {
+      "id": "titik-001",
+      "nama": "Titik Nol Nusantara",
+      "kategori": "wisata",
+      "lat": -1.2476,
+      "lng": 116.6677,
+      "deskripsi": "Monumen penanda titik nol kilometer IKN, menjadi destinasi wisata utama dan spot foto paling populer di IKN. Dilengkapi taman dan area edukasi sejarah IKN.",
+      "jam_buka": "08.00-17.00 WITA",
+      "alias": ["titik nol", "km nol", "titik nol nusantara"]
+    },
+    {
+      "id": "kesehatan-001",
+      "nama": "RS Hermina IKN",
+      "kategori": "kesehatan",
+      "lat": -0.9856,
+      "lng": 116.7351,
+      "deskripsi": "Rumah sakit umum swasta yang melayani warga dan pekerja di kawasan IKN, dilengkapi UGD 24 jam dan berbagai poliklinik spesialis.",
+      "jam_buka": "24 jam (UGD), poliklinik 08.00-20.00",
+      "alias": ["rs hermina", "rumah sakit hermina", "hermina ikn"]
+    },
+    {
+      "id": "ibadah-001",
+      "nama": "Masjid Negara IKN",
+      "kategori": "ibadah",
+      "lat": -0.9905,
+      "lng": 116.7259,
+      "deskripsi": "Masjid raya yang direncanakan menjadi masjid negara di IKN, berlokasi dekat kawasan inti pemerintahan, dirancang dengan arsitektur modern bernuansa nusantara.",
+      "jam_buka": "24 jam",
+      "alias": ["masjid negara", "mesjid negara", "masjid ikn", "mushola ikn"]
+    },
+    {
+      "id": "transport-001",
+      "nama": "Bandara VVIP IKN",
+      "kategori": "transportasi",
+      "lat": -0.9583,
+      "lng": 116.6892,
+      "deskripsi": "Bandara untuk penerbangan tamu negara dan kebutuhan VVIP, terletak di sisi utara kawasan IKN. Belum melayani penerbangan komersial reguler untuk umum.",
+      "jam_buka": "Sesuai jadwal penerbangan resmi",
+      "alias": ["bandara vvip", "bandara ikn", "airport ikn"]
+    },
+    {
+      "id": "hotel-001",
+      "nama": "Hotel Nusantara IKN",
+      "kategori": "hotel",
+      "lat": -0.9941,
+      "lng": 116.7312,
+      "deskripsi": "Akomodasi yang melayani wisatawan dan tamu kedinasan di kawasan IKN, lokasi relatif dekat dengan KIPP dan Plaza Seremoni.",
+      "jam_buka": "24 jam (check-in 14.00, check-out 12.00)",
+      "alias": ["hotel nusantara", "hotel ikn", "penginapan ikn"]
+    },
+    {
+      "id": "edukasi-001",
+      "nama": "Persemaian Mentawir",
+      "kategori": "wisata",
+      "lat": -1.1167,
+      "lng": 116.6333,
+      "deskripsi": "Pusat pembibitan tanaman skala besar untuk reboisasi kawasan IKN, sekaligus dibuka sebagai destinasi wisata edukasi lingkungan dengan kapasitas jutaan bibit per tahun.",
+      "jam_buka": "08.00-16.00 WITA (kunjungan perlu reservasi)",
+      "alias": ["persemaian mentawir", "persemaian", "pembibitan ikn"]
+    }
+  ]
+}
