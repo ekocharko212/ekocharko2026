@@ -1,0 +1,9 @@
+{
+  "name": "nusa-ai-ikn-chatbot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nusa AI - chat & voice bot pemandu kawasan IKN Nusantara. Frontend statis + Vercel Serverless Functions.",
+  "engines": {
+    "node": ">=18"
+  }
+}

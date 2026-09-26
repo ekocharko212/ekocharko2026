@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nusa AI - Pemandu IKN Nusantara</title>
+
+<!-- Tailwind CSS via CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Google Maps JavaScript API
+     CATATAN KEAMANAN:
+     - Key untuk render peta (MAPS_JS_API_KEY) diambil saat runtime dari
+       endpoint /api/config (lihat api/config.js), yang membacanya dari
+       Environment Variables Vercel. Key ini boleh terlihat di browser,
+       TAPI WAJIB dibatasi (HTTP referrer restriction) ke domain deploy
+       Anda di Google Cloud Console.
+     - Untuk Places API & Geocoding (pencarian tempat), key TIDAK pernah
+       dikirim ke browser -- semua request lewat serverless function
+       /api/places dan /api/geocode (lihat folder api/). -->
+<script>
+  // BAGIAN GPS //
+  window.MAPS_JS_API_KEY = "";
+</script>
+
+<style>
+  /* ============================================================
+     CUSTOM CSS - TEMA IKN: Hijau Hutan + Biru Langit + Emas
+     ============================================================ */
+  :root{
+    --ikn-green-deep:   #0b3d2e;
+    --ikn-green:        #1a6b4a;
+    --ikn-green-light:  #3fae6e;
+    --ikn-sky:           #2f7fd1;
+    --ikn-sky-light:    #6fb6f0;
+    --ikn-gold:          #d4af37;
+    --ikn-gold-light:   #f4d878;
+    --bg-dark:           #0b1410;
+    --panel-dark:        #11201a;
+  }
+
+  html, body { height: 100%; }
+  body{
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(160deg, var(--bg-dark) 0%, #0e1e17 50%, #0b1714 100%);
+    color: #eaf2ee;
+    overflow: hidden;
+  }
+
+  /* Scrollbar custom biar elegan */
+  ::-webkit-scrollbar{ width: 7px; }
+  ::-webkit-scrollbar-track{ background: transparent; }
+  ::-webkit-scrollbar-thumb{ background: var(--ikn-green-light); border-radius: 10px; }
+
+  /* ===================== HEADER ===================== */
+  .nusa-header{
+    background: linear-gradient(90deg, var(--ikn-green-deep), var(--ikn-green));
+    border-bottom: 2px solid var(--ikn-gold);
+  }
+  .nusa-logo-ring{
+    background: conic-gradient(from 0deg, var(--ikn-gold), var(--ikn-green-light), var(--ikn-sky), var(--ikn-gold));
+    animation: spin-slow 6s linear infinite;
+  }
+  @keyframes spin-slow{ to{ transform: rotate(360deg); } }
+
+  /* ===================== AVATAR NUSA 3D-ISH ===================== */
+  .avatar-wrap{
+    width: 64px; height: 64px;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 35% 30%, var(--ikn-green-light), var(--ikn-green-deep) 70%);
+    box-shadow: 0 0 0 3px var(--ikn-gold), 0 8px 24px rgba(0,0,0,.45), inset 0 -6px 12px rgba(0,0,0,.35);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .avatar-wrap .eyes{
+    position:absolute; top:22px; left:0; right:0;
+    display:flex; justify-content:center; gap:12px;
+  }
+  .avatar-wrap .eye{
+    width:7px; height:7px; background:#eaf2ee; border-radius:50%;
+    box-shadow: 0 0 6px rgba(255,255,255,.6);
+  }
+  .avatar-wrap .mouth{
+    position:absolute; bottom:16px; left:50%; transform: translateX(-50%);
+    width: 18px; height: 4px; background:var(--ikn-gold-light);
+    border-radius: 4px;
+    transition: height .12s ease, width .12s ease, border-radius .12s ease;
+  }
+  /* BAGIAN VOICE // -- kelas ini ditoggle JS saat avatar "bicara" (lip sync sederhana) */
+  .avatar-wrap.talking .mouth{
+    animation: lipsync 0.42s ease-in-out infinite;
+  }
+  @keyframes lipsync{
+    0%   { height: 4px;  width: 18px; border-radius: 4px; }
+    35%  { height: 11px; width: 13px; border-radius: 50%; }
+    70%  { height: 6px;  width: 16px; border-radius: 6px; }
+    100% { height: 4px;  width: 18px; border-radius: 4px; }
+  }
+  .avatar-wrap.thinking .mouth{
+    animation: think-dots 1s steps(3) infinite;
+  }
+  @keyframes think-dots{
+    0%{ box-shadow: none; }
+    100%{ box-shadow: 6px 0 0 var(--ikn-gold-light), -6px 0 0 var(--ikn-gold-light); }
+  }
+  .avatar-pulse{
+    position:absolute; inset:-6px; border-radius:9999px;
+    border: 2px solid var(--ikn-gold-light);
+    opacity:0; 
+  }
+  .avatar-wrap.talking .avatar-pulse{
+    animation: pulse-ring 1s ease-out infinite;
+  }
+  @keyframes pulse-ring{
+    0%{ opacity:.7; transform:scale(.9); }
+    100%{ opacity:0; transform:scale(1.35); }
+  }
+
+  /* ===================== CHAT BUBBLES ===================== */
+  .bubble-bot{
+    background: linear-gradient(135deg, #15281f, #102019);
+    border: 1px solid rgba(212,175,55,.25);
+    border-radius: 4px 18px 18px 18px;
+  }
+  .bubble-user{
+    background: linear-gradient(135deg, var(--ikn-sky), #1f63a8);
+    border-radius: 18px 4px 18px 18px;
+  }
+  .chat-scroll{ scroll-behavior: smooth; }
+
+  .typing-dot{
+    width:6px; height:6px; border-radius:50%;
+    background: var(--ikn-gold-light);
+    animation: blink 1.2s infinite;
+  }
+  .typing-dot:nth-child(2){ animation-delay:.2s; }
+  .typing-dot:nth-child(3){ animation-delay:.4s; }
+  @keyframes blink{ 0%,100%{opacity:.2;} 50%{opacity:1;} }
+
+  /* ===================== MIC BUTTON ===================== */
+  .mic-btn{
+    background: radial-gradient(circle at 30% 30%, var(--ikn-gold-light), var(--ikn-gold) 60%, #a9831f 100%);
+    box-shadow: 0 6px 20px rgba(212,175,55,.45), 0 0 0 4px rgba(212,175,55,.15);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .mic-btn:active{ transform: scale(.93); }
+  .mic-btn.listening{
+    animation: mic-glow 1s ease-in-out infinite;
+  }
+  @keyframes mic-glow{
+    0%,100%{ box-shadow: 0 6px 20px rgba(220,60,60,.55), 0 0 0 4px rgba(220,60,60,.25); }
+    50%{ box-shadow: 0 6px 30px rgba(220,60,60,.85), 0 0 0 10px rgba(220,60,60,.12); }
+  }
+  .mic-ripple{
+    position:absolute; inset:0; border-radius:9999px;
+    border: 2px solid #e25b5b; opacity:0;
+  }
+  .mic-btn.listening .mic-ripple{
+    animation: mic-ripple 1.4s ease-out infinite;
+  }
+  @keyframes mic-ripple{
+    0%{ opacity:.8; transform:scale(1); }
+    100%{ opacity:0; transform:scale(1.9); }
+  }
+
+  /* ===================== MAP LOADING OVERLAY ===================== */
+  .map-loading-overlay{
+    backdrop-filter: blur(2px);
+    background: rgba(11,20,16,.55);
+  }
+  .leaf-spinner{
+    width:42px; height:42px;
+    border: 4px solid rgba(63,174,110,.25);
+    border-top-color: var(--ikn-green-light);
+    border-radius:50%;
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+
+  /* ===================== MISC ===================== */
+  .gold-text{ color: var(--ikn-gold-light); }
+  .place-card{
+    background: linear-gradient(135deg, rgba(26,107,74,.18), rgba(47,127,209,.12));
+    border: 1px solid rgba(212,175,55,.25);
+  }
+  .place-card:hover{ border-color: var(--ikn-gold-light); }
+
+  .listen-again-btn{
+    background: rgba(212,175,55,.15);
+    border: 1px solid rgba(212,175,55,.45);
+  }
+  .listen-again-btn:hover{ background: rgba(212,175,55,.28); }
+
+  @media (max-width: 1023px){
+    #mapSection{ height: 42vh; }
+    #chatSection{ height: 58vh; }
+  }
+</style>
+</head>
+<body class="h-screen w-screen flex flex-col">
+
+  <!-- ============================================================
+       HEADER
+  ============================================================ -->
+  <header class="nusa-header flex items-center justify-between px-4 py-3 shadow-lg z-30">
+    <div class="flex items-center gap-3">
+      <div class="nusa-logo-ring w-9 h-9 rounded-full flex items-center justify-center p-[2px]">
+        <div class="bg-[var(--ikn-green-deep)] w-full h-full rounded-full flex items-center justify-center text-sm font-bold gold-text">N</div>
+      </div>
+      <div>
+        <!-- Catatan: ganti teks "Nusa AI" di sini & di <title> kalau mau rebrand -->
+        <h1 class="font-bold text-base sm:text-lg tracking-wide">Nusa AI</h1>
+        <p class="text-[10px] sm:text-xs text-emerald-200/70 -mt-0.5">Pemandu Cerdas IKN Nusantara</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- Indikator status lokasi GPS -->
+      <div id="gpsStatusBadge" class="hidden sm:flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-black/20 border border-emerald-700/40">
+        <span id="gpsDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span id="gpsStatusText">Mencari lokasi...</span>
+      </div>
+      <!-- Toggle dark mode -->
+      <button id="darkModeToggle" class="w-9 h-9 rounded-full bg-black/20 hover:bg-black/35 flex items-center justify-center transition" title="Mode gelap/terang">
+        <span id="darkModeIcon">🌙</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Badge GPS versi mobile (di bawah header) -->
+  <div id="gpsStatusBadgeMobile" class="sm:hidden flex items-center gap-1.5 text-[11px] px-3 py-1 bg-black/25 border-b border-emerald-700/30">
+    <span id="gpsDotMobile" class="w-2 h-2 rounded-full bg-amber-400"></span>
+    <span id="gpsStatusTextMobile">Mencari lokasi...</span>
+  </div>
+
+  <!-- ============================================================
+       MAIN LAYOUT: SPLIT (Desktop) / STACK (Mobile)
+  ============================================================ -->
+  <main class="flex flex-col lg:flex-row flex-1 overflow-hidden">
+
+    <!-- ============== KIRI: PETA GOOGLE MAPS ============== -->
+    <section id="mapSection" class="relative w-full lg:w-1/2 h-[42vh] lg:h-full border-b-2 lg:border-b-0 lg:border-r-2 border-[var(--ikn-gold)]/40">
+      <div id="map" class="w-full h-full"></div>
+
+      <!-- Overlay loading peta -->
+      <div id="mapLoadingOverlay" class="map-loading-overlay absolute inset-0 flex flex-col items-center justify-center gap-3 z-20">
+        <div class="leaf-spinner"></div>
+        <p class="text-sm text-emerald-100/90">Memuat peta IKN...</p>
+      </div>
+
+      <!-- Panel hasil pencarian tempat (muncul di atas peta saat ada hasil) -->
+      <div id="placeResultsPanel" class="hidden absolute bottom-3 left-3 right-3 max-h-[40%] overflow-y-auto chat-scroll z-20 space-y-2"></div>
+
+      <!-- Tombol re-center ke lokasi user -->
+      <button id="recenterBtn" class="absolute top-3 right-3 z-20 bg-[var(--panel-dark)]/90 hover:bg-[var(--ikn-green)] border border-[var(--ikn-gold)]/40 rounded-full w-10 h-10 flex items-center justify-center shadow-lg transition" title="Ke lokasi saya">
+        📍
+      </button>
+    </section>
+
+    <!-- ============== KANAN: CHAT BOT ============== -->
+    <section id="chatSection" class="relative w-full lg:w-1/2 h-[58vh] lg:h-full flex flex-col bg-[var(--panel-dark)]/60">
+
+      <!-- Avatar + status bar -->
+      <div class="flex items-center gap-3 px-4 py-3 border-b border-emerald-800/40 bg-black/15">
+        <div class="relative">
+          <div class="avatar-pulse"></div>
+          <div id="avatarNusa" class="avatar-wrap">
+            <div class="eyes"><span class="eye"></span><span class="eye"></span></div>
+            <div class="mouth"></div>
+          </div>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="font-semibold text-sm">Nusa</p>
+          <p id="avatarStatusText" class="text-xs text-emerald-200/70 truncate">Siap membantu jelajah IKN 🌿</p>
+        </div>
+        <!-- Tombol dengar ulang jawaban terakhir -->
+        <button id="listenAgainBtn" class="listen-again-btn text-xs px-3 py-1.5 rounded-full gold-text flex items-center gap-1 transition" title="Dengar lagi jawaban terakhir">
+          🔊 <span class="hidden sm:inline">Dengar lagi</span>
+        </button>
+      </div>
+
+      <!-- Area pesan chat -->
+      <div id="chatMessages" class="flex-1 overflow-y-auto chat-scroll px-4 py-4 space-y-4"></div>
+
+      <!-- Indikator "bot sedang mengetik / berpikir" -->
+      <div id="typingIndicator" class="hidden px-4 pb-2">
+        <div class="bubble-bot inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl">
+          <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+        </div>
+      </div>
+
+      <!-- Form input chat -->
+      <form id="chatForm" class="px-3 sm:px-4 py-3 border-t border-emerald-800/40 bg-black/20">
+        <div class="flex items-center gap-2">
+          <input
+            id="chatInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Tanya apa saja soal IKN... (contoh: dimana toilet terdekat?)"
+            class="flex-1 bg-black/30 border border-emerald-700/40 focus:border-[var(--ikn-gold)] outline-none rounded-full px-4 py-2.5 text-sm placeholder:text-emerald-200/40 transition"
+          />
+          <!-- Tombol mic kecil di sebelah input (untuk desktop, selain mic besar di bawah) -->
+          <button type="button" id="micBtnSmall" class="w-10 h-10 rounded-full bg-[var(--ikn-green)] hover:bg-[var(--ikn-green-light)] flex items-center justify-center flex-shrink-0 transition" title="Bicara">
+            🎙️
+          </button>
+          <button type="submit" class="w-10 h-10 rounded-full bg-[var(--ikn-gold)] hover:bg-[var(--ikn-gold-light)] flex items-center justify-center flex-shrink-0 text-[var(--ikn-green-deep)] font-bold transition" title="Kirim">
+            ➤
+          </button>
+        </div>
+        <p id="voiceUnsupportedNote" class="hidden text-[11px] text-amber-300/80 mt-1.5 px-1">
+          ⚠️ Browser ini tidak mendukung input suara. Gunakan Chrome di desktop/Android untuk fitur voice.
+        </p>
+      </form>
+    </section>
+  </main>
+
+  <!-- ============================================================
+       TOMBOL MIC BESAR MENGAMBANG (ala Google Assistant)
+  ============================================================ -->
+  <div class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-1.5">
+    <button id="micBtnBig" class="mic-btn relative w-16 h-16 rounded-full flex items-center justify-center text-2xl" title="Tekan dan bicara">
+      <div class="mic-ripple"></div>
+      <span id="micBtnBigIcon">🎤</span>
+    </button>
+    <span id="micBtnBigLabel" class="text-[11px] text-emerald-100/80 bg-black/40 px-2 py-0.5 rounded-full">Tekan untuk bicara</span>
+  </div>
+
+  <!-- ============================================================
+       MODAL: LOKASI MANUAL (kalau GPS ditolak)
+  ============================================================ -->
+  <div id="manualLocationModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center px-4">
+    <div class="bg-[var(--panel-dark)] border border-[var(--ikn-gold)]/40 rounded-2xl p-5 w-full max-w-sm shadow-2xl">
+      <h3 class="font-semibold text-base mb-1 gold-text">📍 Lokasi tidak terdeteksi</h3>
+      <p class="text-sm text-emerald-100/80 mb-3">Izinkan lokasi browser untuk jawaban yang lebih akurat, atau ketik nama lokasi Anda secara manual.</p>
+      <input id="manualLocationInput" type="text" placeholder="contoh: KIPP IKN, Titik Nol, dll" class="w-full bg-black/30 border border-emerald-700/40 focus:border-[var(--ikn-gold)] outline-none rounded-lg px-3 py-2 text-sm mb-3" />
+      <div class="flex gap-2">
+        <button id="manualLocationSubmit" class="flex-1 bg-[var(--ikn-gold)] hover:bg-[var(--ikn-gold-light)] text-[var(--ikn-green-deep)] font-semibold rounded-lg py-2 text-sm transition">Gunakan Lokasi Ini</button>
+        <button id="manualLocationRetry" class="flex-1 bg-[var(--ikn-green)] hover:bg-[var(--ikn-green-light)] rounded-lg py-2 text-sm transition">Coba GPS Lagi</button>
+      </div>
+      <button id="manualLocationClose" class="w-full text-xs text-emerald-200/60 mt-3 hover:text-emerald-100">Lanjutkan tanpa lokasi</button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SCRIPT: Google Maps JS API loader
+       Ambil MAPS_JS_API_KEY dari /api/config (Environment Variables
+       Vercel) sebelum memuat Google Maps JS.
+  ============================================================ -->
+  <script>
+    async function loadGoogleMaps(){
+      try {
+        const res = await fetch('/api/config');
+        const cfg = await res.json();
+        window.MAPS_JS_API_KEY = cfg.mapsJsApiKey || '';
+      } catch (e) {
+        console.warn('Gagal memuat /api/config, peta tidak akan tampil.', e);
+        window.MAPS_JS_API_KEY = '';
+      }
+      if (!window.MAPS_JS_API_KEY) {
+        console.warn('MAPS_JS_API_KEY belum diset di Environment Variables Vercel. Fitur peta dinonaktifkan, tapi chat tetap berjalan.');
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = `https://maps.googleapis.com/maps/api/js?key=${window.MAPS_JS_API_KEY}&libraries=places&callback=initMap`;
+      s.async = true;
+      s.defer = true;
+      document.head.appendChild(s);
+    }
+  </script>
+
+  <script>
+/* ============================================================
+   NUSA AI - MAIN APPLICATION SCRIPT
+   Ganti nama "Nusa AI" -> cukup ubah BOT_NAME di bawah + di HTML
+   ============================================================ */
+
+const BOT_NAME = "Nusa";
+
+// ============================================================
+// STATE GLOBAL APLIKASI
+// ============================================================
+const state = {
+  userLocation: null,       // {lat, lng} -- BAGIAN GPS
+  gpsGranted: false,
+  map: null,
+  userMarker: null,
+  resultMarkers: [],
+  iknDatabase: null,        // hasil fetch ikn_database.json
+  isListening: false,       // BAGIAN VOICE
+  isSpeaking: false,
+  lastBotReply: "",         // untuk tombol "Dengar lagi"
+  recognition: null,        // SpeechRecognition instance -- BAGIAN VOICE
+  userId: null,
+  darkMode: true
+};
+
+// ============================================================
+// UTIL
+// ============================================================
+function $(id) { return document.getElementById(id); }
+
+function getOrCreateUserId() {
+  let id = localStorage.getItem("nusaai_user_id");
+  if (!id) {
+    id = "user_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    localStorage.setItem("nusaai_user_id", id);
+  }
+  return id;
+}
+
+// Hitung jarak antar 2 koordinat (meter) - dipakai juga di frontend untuk fallback
+function haversineDistance(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
+  const toRad = (d) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function formatDistance(meters) {
+  if (meters < 1000) return `${Math.round(meters)}m`;
+  return `${(meters / 1000).toFixed(1)}km`;
+}
+
+// ============================================================
+// BAGIAN GPS // -- AMBIL LOKASI USER
+// ============================================================
+function initGPS() {
+  updateGpsBadge("mencari");
+
+  if (!("geolocation" in navigator)) {
+    updateGpsBadge("gagal");
+    showManualLocationModal();
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      state.userLocation = {
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude
+      };
+      state.gpsGranted = true;
+      updateGpsBadge("aktif");
+      onLocationReady();
+    },
+    (err) => {
+      console.warn("GPS ditolak/gagal:", err.message);
+      state.gpsGranted = false;
+      updateGpsBadge("gagal");
+      showManualLocationModal();
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+  );
+}
+
+function updateGpsBadge(status) {
+  const dot = $("gpsDot");
+  const text = $("gpsStatusText");
+  const dotM = $("gpsDotMobile");
+  const textM = $("gpsStatusTextMobile");
+  const map = {
+    mencari: { color: "bg-amber-400", text: "Mencari lokasi..." },
+    aktif: { color: "bg-emerald-400", text: "Lokasi aktif" },
+    gagal: { color: "bg-red-400", text: "Lokasi tidak diizinkan" }
+  };
+  const s = map[status];
+  [dot, dotM].forEach((el) => {
+    if (!el) return;
+    el.className = `w-2 h-2 rounded-full ${s.color}`;
+  });
+  if (text) text.textContent = s.text;
+  if (textM) textM.textContent = s.text;
+}
+
+function onLocationReady() {
+  if (state.map) {
+    placeUserMarker();
+    state.map.panTo(state.userLocation);
+    state.map.setZoom(15);
+  }
+}
+
+// Modal untuk input lokasi manual kalau GPS ditolak
+function showManualLocationModal() {
+  $("manualLocationModal").classList.remove("hidden");
+}
+function hideManualLocationModal() {
+  $("manualLocationModal").classList.add("hidden");
+}
+
+function setupManualLocationHandlers() {
+  $("manualLocationRetry").addEventListener("click", () => {
+    hideManualLocationModal();
+    initGPS();
+  });
+
+  $("manualLocationClose").addEventListener("click", () => {
+    hideManualLocationModal();
+    addBotMessage(
+      `Baik, saya nggak tau lokasi Anda sekarang. Anda tetap bisa tanya soal lokasi-lokasi utama IKN (misalnya "dimana Istana Garuda") ya. Kalau berubah pikiran, izinkan lokasi lewat ikon 📍 di peta.`
+    );
+  });
+
+  $("manualLocationSubmit").addEventListener("click", async () => {
+    const val = $("manualLocationInput").value.trim();
+    if (!val) return;
+    hideManualLocationModal();
+    addUserMessage(`Lokasi saya: ${val}`);
+    showTyping(true);
+
+    try {
+      // Panggil serverless function untuk geocoding (lihat api/geocode.js)
+      const res = await callServer("geocodeAddress", val);
+      if (res && res.success) {
+        state.userLocation = { lat: res.lat, lng: res.lng };
+        state.gpsGranted = true; // dianggap "tahu lokasi" walau manual
+        updateGpsBadge("aktif");
+        onLocationReady();
+        replyAndSpeak(`Oke, saya catat lokasi Anda di sekitar ${res.formatted_address}. Sekarang saya bisa kasih rekomendasi yang lebih akurat 👍`);
+      } else {
+        replyAndSpeak(`Maaf, saya nggak nemu lokasi "${val}". Coba ketik nama tempat yang lebih spesifik, misalnya "KIPP IKN" atau "Titik Nol".`);
+      }
+    } catch (e) {
+      replyAndSpeak("Maaf, ada gangguan saat mencari lokasi itu. Coba lagi sebentar ya.");
+    }
+    showTyping(false);
+  });
+
+  $("recenterBtn").addEventListener("click", () => {
+    if (state.userLocation && state.map) {
+      state.map.panTo(state.userLocation);
+      state.map.setZoom(16);
+    } else {
+      showManualLocationModal();
+    }
+  });
+}
+
+// ============================================================
+// GOOGLE MAPS INIT (dipanggil sebagai callback saat script Maps API selesai load)
+// ============================================================
+function initMap() {
+  $("mapLoadingOverlay").classList.remove("hidden");
+
+  // Default center: kawasan IKN (KIPP) sebelum lokasi user didapat
+  const defaultCenter = { lat: -0.9892, lng: 116.7283 };
+
+  state.map = new google.maps.Map($("map"), {
+    center: defaultCenter,
+    zoom: 13,
+    disableDefaultUI: true,
+    zoomControl: true,
+    styles: MAP_DARK_STYLE
+  });
+
+  // Tandai semua lokasi dari knowledge base IKN sejak awal (walau GPS belum ada)
+  if (state.iknDatabase) {
+    plotIknDatabaseMarkers();
+  }
+
+  if (state.userLocation) {
+    placeUserMarker();
+    state.map.panTo(state.userLocation);
+    state.map.setZoom(15);
+  }
+
+  $("mapLoadingOverlay").classList.add("hidden");
+}
+
+// Style peta dark mode bernuansa hijau (biar match tema)
+const MAP_DARK_STYLE = [
+  { elementType: "geometry", stylers: [{ color: "#0e1e17" }] },
+  { elementType: "labels.text.stroke", stylers: [{ color: "#0b1410" }] },
+  { elementType: "labels.text.fill", stylers: [{ color: "#cfe8da" }] },
+  { featureType: "water", elementType: "geometry", stylers: [{ color: "#143a52" }] },
+  { featureType: "road", elementType: "geometry", stylers: [{ color: "#1d3328" }] },
+  { featureType: "road", elementType: "geometry.stroke", stylers: [{ color: "#0e1e17" }] },
+  { featureType: "poi.park", elementType: "geometry", stylers: [{ color: "#1a6b4a" }] },
+  { featureType: "administrative", elementType: "geometry.stroke", stylers: [{ color: "#d4af37" }, { weight: 0.4 }] }
+];
+
+function placeUserMarker() {
+  if (!state.map || !state.userLocation) return;
+  if (state.userMarker) state.userMarker.setMap(null);
+
+  state.userMarker = new google.maps.Marker({
+    position: state.userLocation,
+    map: state.map,
+    title: "Lokasi Anda",
+    icon: {
+      path: google.maps.SymbolPath.CIRCLE,
+      scale: 9,
+      fillColor: "#2f7fd1",
+      fillOpacity: 1,
+      strokeColor: "#ffffff",
+      strokeWeight: 2
+    },
+    zIndex: 999
+  });
+}
+
+function clearResultMarkers() {
+  state.resultMarkers.forEach((m) => m.setMap(null));
+  state.resultMarkers = [];
+}
+
+// Tampilkan marker dari hasil pencarian Places (restoran, mesjid, dll)
+function plotPlaceResults(results) {
+  clearResultMarkers();
+  const bounds = new google.maps.LatLngBounds();
+
+  results.forEach((place, i) => {
+    const marker = new google.maps.Marker({
+      position: { lat: place.lat, lng: place.lng },
+      map: state.map,
+      title: place.nama,
+      label: {
+        text: String(i + 1),
+        color: "#0b3d2e",
+        fontWeight: "bold"
+      },
+      icon: {
+        path: google.maps.SymbolPath.CIRCLE,
+        scale: 14,
+        fillColor: "#d4af37",
+        fillOpacity: 1,
+        strokeColor: "#ffffff",
+        strokeWeight: 2
+      }
+    });
+
+    const infoContent = `
+      <div style="color:#0b1410; max-width:220px; font-family:sans-serif;">
+        <strong>${escapeHtml(place.nama)}</strong><br/>
+        <span style="font-size:12px;">${escapeHtml(place.alamat || "")}</span><br/>
+        <span style="font-size:12px;">📏 ${formatDistance(place.jarak_meter)}</span>
+        ${place.buka_sekarang === true ? '<br/><span style="color:#1a6b4a;font-size:12px;">🟢 Buka sekarang</span>' : ""}
+        ${place.buka_sekarang === false ? '<br/><span style="color:#b33;font-size:12px;">🔴 Tutup sekarang</span>' : ""}
+      </div>
+    `;
+    const infoWindow = new google.maps.InfoWindow({ content: infoContent });
+
+    // Klik marker -> tampilkan info + bot ngomong detail tempat itu (Web Speech Synthesis)
+    marker.addListener("click", () => {
+      infoWindow.open(state.map, marker);
+      const kalimat = `Ini ${place.nama}, jarak ${formatDistance(place.jarak_meter)} dari Anda${
+        place.buka_sekarang === true ? ", dan sedang buka sekarang" : ""
+      }.`;
+      speak(kalimat);
+      setAvatarState("talking");
+    });
+
+    state.resultMarkers.push(marker);
+    bounds.extend({ lat: place.lat, lng: place.lng });
+  });
+
+  if (state.userLocation) bounds.extend(state.userLocation);
+  if (results.length > 0) state.map.fitBounds(bounds, 60);
+}
+
+// Tandai semua lokasi statis dari ikn_database.json di peta
+function plotIknDatabaseMarkers() {
+  if (!state.iknDatabase || !state.iknDatabase.lokasi) return;
+  state.iknDatabase.lokasi.forEach((loc) => {
+    const marker = new google.maps.Marker({
+      position: { lat: loc.lat, lng: loc.lng },
+      map: state.map,
+      title: loc.nama,
+      icon: {
+        path: google.maps.SymbolPath.BACKWARD_CLOSED_ARROW,
+        scale: 5,
+        rotation: 180,
+        fillColor: "#3fae6e",
+        fillOpacity: 1,
+        strokeColor: "#0b3d2e",
+        strokeWeight: 1
+      }
+    });
+    const infoWindow = new google.maps.InfoWindow({
+      content: `<div style="color:#0b1410;max-width:220px;font-family:sans-serif;">
+        <strong>${escapeHtml(loc.nama)}</strong><br/>
+        <span style="font-size:12px;">${escapeHtml(loc.deskripsi)}</span><br/>
+        <span style="font-size:12px;">🕐 ${escapeHtml(loc.jam_buka)}</span>
+      </div>`
+    });
+    marker.addListener("click", () => infoWindow.open(state.map, marker));
+  });
+}
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str ?? "";
+  return div.innerHTML;
+}
+
+// ============================================================
+// PANGGIL BACKEND (Vercel Serverless Functions di folder /api)
+// Kalau MAPS_API_KEY belum diset di Environment Variables Vercel, atau
+// request gagal (mis. offline), otomatis fallback ke pencarian lokal
+// di dalam ikn_database.json supaya bot tetap bisa menjawab.
+// ============================================================
+async function callServer(functionName, ...args) {
+  try {
+    if (functionName === "getPlaces") {
+      const [lat, lng, keyword, radius] = args;
+      const qs = new URLSearchParams({ lat, lng, keyword: keyword || "", radius: radius || 2000 });
+      const r = await fetch(`/api/places?${qs.toString()}`);
+      const data = await r.json();
+      if (data.success && data.results && data.results.length > 0) return data;
+      return localPlacesFallback(lat, lng);
+    }
+    if (functionName === "geocodeAddress") {
+      const [address] = args;
+      const r = await fetch(`/api/geocode?address=${encodeURIComponent(address)}`);
+      const data = await r.json();
+      if (data.success) return data;
+      return localGeocodeFallback(address);
+    }
+    if (functionName === "getWeatherIKN") {
+      const r = await fetch("/api/weather");
+      return await r.json();
+    }
+    if (functionName === "saveChat") {
+      const [userId, pertanyaan, jawaban] = args;
+      const r = await fetch("/api/log-chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId, pertanyaan, jawaban })
+      });
+      return await r.json();
+    }
+    return { success: false, message: "Fungsi tidak dikenal: " + functionName };
+  } catch (err) {
+    console.warn("callServer gagal untuk " + functionName + ":", err);
+    if (functionName === "getPlaces") return localPlacesFallback(args[0], args[1]);
+    if (functionName === "geocodeAddress") return localGeocodeFallback(args[0]);
+    return { success: false, message: err.message };
+  }
+}
+
+// Fallback lokal pakai ikn_database.json kalau backend/API key belum siap
+function localPlacesFallback(lat, lng) {
+  const all = (state.iknDatabase?.lokasi || []).map((l) => ({
+    nama: l.nama,
+    alamat: l.deskripsi,
+    lat: l.lat,
+    lng: l.lng,
+    rating: null,
+    buka_sekarang: null,
+    jarak_meter: haversineDistance(lat, lng, l.lat, l.lng)
+  }));
+  all.sort((a, b) => a.jarak_meter - b.jarak_meter);
+  return { success: all.length > 0, results: all.slice(0, 5) };
+}
+
+function localGeocodeFallback(address) {
+  const found = (state.iknDatabase?.lokasi || []).find((l) =>
+    l.nama.toLowerCase().includes(address.toLowerCase()) ||
+    (l.alias || []).some((a) => address.toLowerCase().includes(a))
+  );
+  if (found) return { success: true, lat: found.lat, lng: found.lng, formatted_address: found.nama };
+  return { success: false, message: "Lokasi tidak ditemukan." };
+}
+
+// ============================================================
+// BAGIAN NLP SEDERHANA - DETEKSI KEYWORD & INTENT
+// ============================================================
+const KEYWORD_MAP = {
+  restaurant: ["makan", "restoran", "resto", "laper", "lapar", "kuliner", "warung", "kafe", "cafe"],
+  toilet: ["toilet", "wc", "kamar mandi"],
+  mosque: ["mesjid", "masjid", "mushola", "musholla", "sholat", "shalat", "ibadah"],
+  gas_station: ["spbu", "pom bensin", "bensin", "pertamina", "isi bensin"],
+  atm: ["atm", "tarik tunai", "uang tunai"],
+  bank: ["bank"],
+  bus_station: ["halte", "bus", "angkutan", "transportasi umum"],
+  lodging: ["hotel", "penginapan", "nginep", "menginap"],
+  hospital: ["rumah sakit", "rs ", "klinik", "puskesmas", "dokter", "sakit", "darurat medis"]
+};
+
+const FAQ_PATTERNS = [
+  {
+    test: (t) => /kapan.*(ikn|nusantara).*(resmi|diresmikan)/.test(t) || /(ikn|nusantara).*diresmikan kapan/.test(t),
+    handler: () => state.iknDatabase?.meta?.diresmikan || "Informasi peresmian belum tersedia."
+  },
+  {
+    test: (t) => /transportasi.*ikn/.test(t) || /(ke ikn|menuju ikn).*(naik apa|transportasi|kendaraan)/.test(t) || /cara ke ikn/.test(t),
+    handler: () => {
+      const list = state.iknDatabase?.meta?.transportasi || [];
+      return "Beberapa cara menuju IKN:\n" + list.map((x, i) => `${i + 1}. ${x}`).join("\n");
+    }
+  },
+  {
+    test: (t) => /cuaca/.test(t),
+    handler: async () => {
+      const res = await callServer("getWeatherIKN");
+      if (res && res.success) {
+        return "Berikut info cuaca IKN dari BMKG: " + JSON.stringify(res.data).slice(0, 300) + " (data mentah BMKG, hubungi admin untuk format yang lebih rapi).";
+      }
+      return "Maaf, saya belum bisa ambil data cuaca real-time saat ini (" + (res?.message || "layanan BMKG tidak merespon") + "). Coba cek di aplikasi BMKG atau bmkg.go.id ya.";
+    }
+  }
+];
+
+function detectPlaceKeyword(text) {
+  const t = text.toLowerCase();
+  for (const [type, words] of Object.entries(KEYWORD_MAP)) {
+    if (words.some((w) => t.includes(w))) return type;
+  }
+  return null;
+}
+
+function detectIknDatabaseMatch(text) {
+  const t = text.toLowerCase();
+  if (!state.iknDatabase) return null;
+  return (
+    state.iknDatabase.lokasi.find((loc) => {
+      if (t.includes(loc.nama.toLowerCase())) return true;
+      return (loc.alias || []).some((a) => t.includes(a));
+    }) || null
+  );
+}
+
+// ============================================================
+// HANDLER UTAMA: PROSES PERTANYAAN USER
+// ============================================================
+async function handleUserQuery(rawText) {
+  const text = rawText.trim();
+  if (!text) return;
+
+  addUserMessage(text);
+  showTyping(true);
+  setAvatarState("thinking");
+
+  let jawaban = "";
+
+  try {
+    const t = text.toLowerCase();
+
+    // 1) Cek dulu apakah cocok FAQ umum IKN (peresmian, transportasi, cuaca)
+    const faq = FAQ_PATTERNS.find((f) => f.test(t));
+    if (faq) {
+      jawaban = await faq.handler();
+    } else {
+      // 2) Cek apakah user nanya lokasi spesifik dari knowledge base (mis. "Istana Garuda")
+      const dbMatch = detectIknDatabaseMatch(t);
+
+      // 3) Cek apakah user nanya kategori tempat umum (makan, toilet, dst) -> butuh GPS
+      const placeType = detectPlaceKeyword(t);
+
+      if (dbMatch) {
+        jawaban = `${dbMatch.nama} ada di kawasan IKN. ${dbMatch.deskripsi} Jam operasional: ${dbMatch.jam_buka}.`;
+        panToLocationOnMap(dbMatch.lat, dbMatch.lng, dbMatch.nama, dbMatch.deskripsi, dbMatch.jam_buka);
+      } else if (placeType) {
+        if (!state.userLocation) {
+          jawaban = `Saya nggak tau lokasi Anda. Izinkan lokasi biar lebih akurat ya 🙏 Atau ketik nama lokasi Anda secara manual.`;
+          showManualLocationModal();
+        } else {
+          const res = await callServer("getPlaces", state.userLocation.lat, state.userLocation.lng, placeType, 2000);
+          if (res && res.success && res.results.length > 0) {
+            jawaban = formatPlaceListAnswer(placeType, res.results);
+            plotPlaceResults(res.results);
+            renderPlaceResultCards(res.results);
+          } else {
+            jawaban = `Maaf, saya belum nemu lokasi yang sesuai dalam radius 2km dari posisi Anda. Coba perluas pencarian atau tanya kategori lain ya.`;
+          }
+        }
+      } else {
+        // 4) Tidak match apapun -> jawaban umum / fallback
+        jawaban = fallbackAnswer(t);
+      }
+    }
+  } catch (err) {
+    console.error(err);
+    jawaban = "Aduh, ada gangguan teknis saat saya mencari jawabannya. Coba tanya lagi sebentar ya.";
+  }
+
+  showTyping(false);
+  replyAndSpeak(jawaban);
+
+  // Simpan log chat lewat serverless function (lihat api/log-chat.js)
+  callServer("saveChat", state.userId, text, jawaban).catch((e) => console.warn("Gagal saveChat:", e));
+}
+
+function formatPlaceListAnswer(placeType, results) {
+  const labelMap = {
+    restaurant: "tempat makan",
+    toilet: "toilet",
+    mosque: "mesjid/mushola",
+    gas_station: "SPBU",
+    atm: "ATM",
+    bank: "bank",
+    bus_station: "halte/transportasi umum",
+    lodging: "hotel",
+    hospital: "fasilitas kesehatan"
+  };
+  const label = labelMap[placeType] || "tempat";
+  const lines = results
+    .slice(0, 5)
+    .map((p, i) => {
+      const status = p.buka_sekarang === true ? "buka sekarang" : p.buka_sekarang === false ? "sedang tutup" : "jam belum diketahui";
+      return `${i + 1}. ${p.nama} - ${formatDistance(p.jarak_meter)}, ${status}.`;
+    })
+    .join("\n");
+  return `Di sekitar Anda ada ${results.length} ${label} terdekat:\n${lines}\nMau saya tunjukin rutenya? Klik tombol "Petunjuk Arah" di kartu hasil ya.`;
+}
+
+function fallbackAnswer(t) {
+  if (/halo|hai|hi\b|selamat (pagi|siang|sore|malam)/.test(t)) {
+    return `Halo! Saya ${BOT_NAME}, siap memandu Anda jelajahi IKN Nusantara 🌿 Tanya apa saja, misalnya "dimana tempat makan terdekat" atau "dimana Istana Garuda".`;
+  }
+  return `Maaf, saya belum paham maksud Anda. Coba tanya soal fasilitas terdekat (makan, toilet, mesjid, ATM, SPBU, halte, hotel, rumah sakit) atau lokasi penting IKN seperti "Istana Garuda" atau "Titik Nol".`;
+}
+
+// Pindahkan & tandai peta ke 1 lokasi spesifik dari knowledge base
+function panToLocationOnMap(lat, lng, nama, deskripsi, jamBuka) {
+  if (!state.map) return;
+  clearResultMarkers();
+  const marker = new google.maps.Marker({
+    position: { lat, lng },
+    map: state.map,
+    title: nama,
+    animation: google.maps.Animation.DROP,
+    icon: {
+      path: google.maps.SymbolPath.CIRCLE,
+      scale: 14,
+      fillColor: "#d4af37",
+      fillOpacity: 1,
+      strokeColor: "#ffffff",
+      strokeWeight: 2
+    }
+  });
+  const infoWindow = new google.maps.InfoWindow({
+    content: `<div style="color:#0b1410;max-width:220px;font-family:sans-serif;">
+      <strong>${escapeHtml(nama)}</strong><br/>
+      <span style="font-size:12px;">${escapeHtml(deskripsi)}</span><br/>
+      <span style="font-size:12px;">🕐 ${escapeHtml(jamBuka)}</span>
+    </div>`
+  });
+  infoWindow.open(state.map, marker);
+  state.resultMarkers.push(marker);
+  state.map.panTo({ lat, lng });
+  state.map.setZoom(16);
+}
+
+// Render kartu hasil pencarian tempat di atas peta + tombol "Petunjuk Arah"
+function renderPlaceResultCards(results) {
+  const panel = $("placeResultsPanel");
+  panel.innerHTML = "";
+  panel.classList.remove("hidden");
+
+  results.forEach((place) => {
+    const card = document.createElement("div");
+    card.className = "place-card rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 text-xs sm:text-sm shadow-lg";
+    const directionsUrl = `https://www.google.com/maps/dir/?api=1&origin=${state.userLocation.lat},${state.userLocation.lng}&destination=${place.lat},${place.lng}`;
+    card.innerHTML = `
+      <div class="min-w-0">
+        <p class="font-semibold truncate">${escapeHtml(place.nama)}</p>
+        <p class="text-emerald-200/70 text-[11px]">${formatDistance(place.jarak_meter)} ${place.buka_sekarang === true ? "· 🟢 Buka" : place.buka_sekarang === false ? "· 🔴 Tutup" : ""}</p>
+      </div>
+      <a href="${directionsUrl}" target="_blank" rel="noopener" class="flex-shrink-0 bg-[var(--ikn-gold)] hover:bg-[var(--ikn-gold-light)] text-[var(--ikn-green-deep)] font-semibold px-3 py-1.5 rounded-full text-[11px] whitespace-nowrap transition">
+        🧭 Petunjuk Arah
+      </a>
+    `;
+    panel.appendChild(card);
+  });
+}
+
+// ============================================================
+// RENDER PESAN CHAT
+// ============================================================
+function addUserMessage(text) {
+  const wrap = document.createElement("div");
+  wrap.className = "flex justify-end";
+  wrap.innerHTML = `
+    <div class="bubble-user px-4 py-2.5 max-w-[80%] text-sm shadow-md">${escapeHtml(text)}</div>
+  `;
+  $("chatMessages").appendChild(wrap);
+  scrollChatToBottom();
+}
+
+function addBotMessage(text) {
+  const wrap = document.createElement("div");
+  wrap.className = "flex items-start gap-2";
+  wrap.innerHTML = `
+    <div class="bubble-bot px-4 py-2.5 max-w-[85%] text-sm shadow-md whitespace-pre-line">${escapeHtml(text)}</div>
+  `;
+  $("chatMessages").appendChild(wrap);
+  scrollChatToBottom();
+}
+
+function scrollChatToBottom() {
+  const el = $("chatMessages");
+  el.scrollTop = el.scrollHeight;
+}
+
+function showTyping(show) {
+  $("typingIndicator").classList.toggle("hidden", !show);
+  if (show) scrollChatToBottom();
+}
+
+// Tampilkan teks jawaban + ucapkan via TTS + animasikan avatar
+function replyAndSpeak(text) {
+  addBotMessage(text);
+  state.lastBotReply = text;
+  speak(text);
+}
+
+// ============================================================
+// BAGIAN VOICE // -- WEB SPEECH SYNTHESIS (TEXT TO SPEECH)
+// ============================================================
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+
+  window.speechSynthesis.cancel(); // hentikan ucapan sebelumnya kalau ada
+
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "id-ID";
+  utter.rate = 1.0;
+  utter.pitch = 1.15; // sedikit lebih tinggi untuk kesan suara cewek ramah
+  utter.volume = 1;
+
+  // Coba cari voice Bahasa Indonesia kalau tersedia di browser
+  const voices = window.speechSynthesis.getVoices();
+  const idVoice =
+    voices.find((v) => v.lang === "id-ID" && /female|wanita|perempuan/i.test(v.name)) ||
+    voices.find((v) => v.lang === "id-ID") ||
+    voices.find((v) => v.lang.startsWith("id"));
+  if (idVoice) utter.voice = idVoice;
+
+  utter.onstart = () => {
+    state.isSpeaking = true;
+    setAvatarState("talking");
+  };
+  utter.onend = () => {
+    state.isSpeaking = false;
+    setAvatarState("idle");
+  };
+  utter.onerror = () => {
+    state.isSpeaking = false;
+    setAvatarState("idle");
+  };
+
+  window.speechSynthesis.speak(utter);
+}
+
+function setAvatarState(mode) {
+  const avatar = $("avatarNusa");
+  avatar.classList.remove("talking", "thinking");
+  if (mode === "talking") avatar.classList.add("talking");
+  if (mode === "thinking") avatar.classList.add("thinking");
+
+  const statusText = $("avatarStatusText");
+  if (mode === "talking") statusText.textContent = "Sedang menjawab...";
+  else if (mode === "thinking") statusText.textContent = "Sedang mencari jawaban...";
+  else statusText.textContent = "Siap membantu jelajah IKN 🌿";
+}
+
+// ============================================================
+// BAGIAN VOICE // -- WEB SPEECH RECOGNITION (SPEECH TO TEXT)
+// ============================================================
+function initVoiceRecognition() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    $("voiceUnsupportedNote").classList.remove("hidden");
+    $("micBtnSmall").disabled = true;
+    $("micBtnBig").disabled = true;
+    $("micBtnBig").classList.add("opacity-40", "cursor-not-allowed");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "id-ID";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    state.isListening = true;
+    toggleMicListeningUI(true);
+  };
+
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    $("chatInput").value = transcript;
+    handleUserQuery(transcript);
+  };
+
+  recognition.onerror = (event) => {
+    console.warn("Speech recognition error:", event.error);
+    if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+      addBotMessage("Saya butuh izin akses microphone untuk fitur voice. Cek pengaturan izin browser Anda ya.");
+    }
+  };
+
+  recognition.onend = () => {
+    state.isListening = false;
+    toggleMicListeningUI(false);
+  };
+
+  state.recognition = recognition;
+}
+
+function toggleMicListeningUI(isListening) {
+  $("micBtnBig").classList.toggle("listening", isListening);
+  $("micBtnBigLabel").textContent = isListening ? "Mendengarkan... 🎙️" : "Tekan untuk bicara";
+  $("micBtnBigIcon").textContent = isListening ? "⏺️" : "🎤";
+}
+
+function startListening() {
+  if (!state.recognition) return;
+  // Hentikan TTS yang sedang bicara biar mic nggak nangkep suara bot sendiri
+  window.speechSynthesis.cancel();
+  try {
+    state.recognition.start();
+  } catch (e) {
+    // start() bisa error kalau dipanggil dua kali beruntun, aman diabaikan
+    console.warn(e);
+  }
+}
+
+// ============================================================
+// SETUP EVENT LISTENERS
+// ============================================================
+function setupEventListeners() {
+  // Form submit (chat tulis)
+  $("chatForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = $("chatInput");
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    handleUserQuery(text);
+  });
+
+  // Tombol mic kecil (di sebelah input chat)
+  $("micBtnSmall").addEventListener("click", startListening);
+
+  // Tombol mic besar (mengambang, ala Google Assistant)
+  $("micBtnBig").addEventListener("click", startListening);
+
+  // Tombol "Dengar lagi"
+  $("listenAgainBtn").addEventListener("click", () => {
+    if (state.lastBotReply) {
+      speak(state.lastBotReply);
+    } else {
+      speak(`Halo, saya ${BOT_NAME}. Belum ada jawaban yang bisa saya ulang nih.`);
+    }
+  });
+
+  // Dark mode toggle (default sudah dark, tombol ini untuk versi terang opsional)
+  $("darkModeToggle").addEventListener("click", () => {
+    state.darkMode = !state.darkMode;
+    document.body.classList.toggle("light-mode-temp");
+    $("darkModeIcon").textContent = state.darkMode ? "🌙" : "☀️";
+    // Catatan: tema utama didesain dark; toggle ini placeholder ringan
+    // supaya gampang dikembangkan jadi light theme penuh kalau mau.
+  });
+
+  setupManualLocationHandlers();
+}
+
+// ============================================================
+// LOAD KNOWLEDGE BASE IKN (ikn_database.json)
+// ============================================================
+async function loadIknDatabase() {
+  try {
+    const res = await fetch("ikn_database.json");
+    state.iknDatabase = await res.json();
+  } catch (e) {
+    console.warn("Gagal load ikn_database.json, pakai data minimal bawaan.", e);
+    // Fallback minimal kalau file gagal di-fetch (mis. dijalankan dari file:// langsung)
+    state.iknDatabase = {
+      meta: {
+        diresmikan: "Data peresmian tidak tersedia (gagal memuat database).",
+        transportasi: ["Data transportasi tidak tersedia (gagal memuat database)."]
+      },
+      lokasi: []
+    };
+  }
+  if (state.map) plotIknDatabaseMarkers();
+}
+
+// ============================================================
+// INISIALISASI APLIKASI
+// ============================================================
+function bootApp() {
+  state.userId = getOrCreateUserId();
+  setupEventListeners();
+  loadIknDatabase();
+  initGPS(); // BAGIAN GPS // -- minta izin lokasi saat pertama kali dibuka
+  initVoiceRecognition(); // BAGIAN VOICE //
+
+  // Pesan sambutan awal dari bot
+  setTimeout(() => {
+    addBotMessage(
+      `Halo! Saya ${BOT_NAME}, pemandu cerdas Anda di IKN Nusantara 🌿 Saya bisa bantu cari tempat makan, toilet, mesjid, ATM, SPBU, halte, hotel, sampai info penting seputar IKN. Coba tanya atau tekan tombol mic di bawah ya!`
+    );
+  }, 600);
+
+  // Sebagian browser baru isi daftar voice TTS secara async,
+  // pastikan event ini di-listen supaya voice Bahasa Indonesia kepilih dgn benar.
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.onvoiceschanged = () => {
+      window.speechSynthesis.getVoices();
+    };
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  bootApp();
+  loadGoogleMaps(); // dari script loader di index.html
+});
+
+  </script>
+
+</body>
+</html>
